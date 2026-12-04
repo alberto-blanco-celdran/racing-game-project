@@ -6,6 +6,7 @@
 #include "ModulePhysics.h"
 
 #include <algorithm>
+#include <iostream>
 
 // Base class for everything in the scene that has a physics body.
 class PhysicsEntity
@@ -34,47 +35,31 @@ public:
 		: PhysicsEntity(physics->CreateRectangle(x, y, 8, 16))
 	{
 		friction = 2.0f;
-		engineForce = 1.0f;
+		engineTorque = 1.0f;
 		maxSteerAngle = 30.0f;
 	}
 
 	void Update() override
 	{
-		/*float steerAngle = steering * maxSteerAngle * 0.01745329;
 		b2Vec2 velocity = body->body->GetLinearVelocity();
 		b2Vec2 forward = body->body->GetWorldVector(FORWARD);
 		b2Vec2 right = body->body->GetWorldVector(RIGHT);
-		float rightDot = b2Dot(right, velocity);
-		b2Vec2 skidDir = b2Vec2(right.x * rightDot, right.y * rightDot);
-		b2Vec2 wheelDir = -b2Vec2(forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle));
-		wheelDir.Normalize();
-		b2Vec2 wheelPos = body->body->GetWorldCenter();
-		body->body->ApplyForce(throttle * engineForce * wheelDir - friction * skidDir, body->body->GetWorldCenter() + wheelOffset, true);*/
-
-		//body->body->ApplyForce(steerDir * throttle * engineForce, , true);
-
-		/*b2Vec2 velocity = body->body->GetLinearVelocity();
-		b2Vec2 forward = body->body->GetWorldVector(b2Vec2(0.0f, 1.0f));
-		b2Vec2 right = body->body->GetWorldVector(b2Vec2(1.0f, 0.0f));
-		float rightDot = b2Dot(right, velocity);
-		b2Vec2 rightVelocity = b2Vec2(right.x * rightDot, right.y * rightDot);
-		float steerAngle = body->body->GetAngle() + steering * 20.0f;
-		b2Vec2 dir = -b2Vec2(forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle));
-		dir.Normalize();
-		//body->body->SetAngularVelocity();
-		body->body->ApplyForceToCenter(engineForce * throttle * dir - friction * rightVelocity, true);*/
-		// TODO: calculate the forward angle rotated
-		// TODO: rotate the car according to the new direction, not otherwise
-		// TODO: change the point of impulse to the front, not the center, the effect is very different
-		//body->body->ApplyTorque(steeringSpeed * steering, true);
-		//body->body->SetAngularVelocity(steeringSpeed * steering);
-		//body->body->ApplyForceToCenter(engineForce * throttle * front - friction * lateralVelocity, true);
+		float steerAngle = steering * maxSteerAngle;
+		b2Vec2 direction = { forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle) };
+		b2Vec2 forwardDot = b2Dot(forward, velocity) * forward;
+		b2Vec2 rightDot = b2Dot(right, velocity) * right;
+		b2Vec2 engine = throttle * engineTorque * forward;
+		body->body->ApplyForceToCenter(engine, true);
+		body->body->ApplyForceToCenter(right, true);
+		float angle = atan2(velocity.x, velocity.y);
+		body->body->SetTransform(body->body->GetPosition(), angle);
+		//
 	}
 
 	// NOTE: consider have different cars of different pokemon, having different weights, handling, ...
-	b2Vec2 wheelOffset = { 0.0f, -8.0f };
+	b2Vec2 wheelOffset = { 0.0f, 8.0f };
 	float friction;
-	float engineForce;
+	float engineTorque;
 	float maxSteerAngle;
 	float throttle;
 	float steering;
@@ -91,7 +76,7 @@ bool ModuleGame::Start()
 
 	App->renderer->camera.x = App->renderer->camera.y = 0;
 
-	player = new Vehicle(App->physics, 80, 400);
+	player = new Vehicle(App->physics, 80, 80);
 	entities.push_back(player);
 
 	return true;
