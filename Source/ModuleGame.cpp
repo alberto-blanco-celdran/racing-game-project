@@ -35,12 +35,25 @@ public:
 	{
 		friction = 2.0f;
 		engineForce = 1.0f;
-		steeringSpeed = 0.5f;
+		maxSteerAngle = 30.0f;
 	}
 
 	void Update() override
 	{
+		/*float steerAngle = steering * maxSteerAngle * 0.01745329;
 		b2Vec2 velocity = body->body->GetLinearVelocity();
+		b2Vec2 forward = body->body->GetWorldVector(FORWARD);
+		b2Vec2 right = body->body->GetWorldVector(RIGHT);
+		float rightDot = b2Dot(right, velocity);
+		b2Vec2 skidDir = b2Vec2(right.x * rightDot, right.y * rightDot);
+		b2Vec2 wheelDir = -b2Vec2(forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle));
+		wheelDir.Normalize();
+		b2Vec2 wheelPos = body->body->GetWorldCenter();
+		body->body->ApplyForce(throttle * engineForce * wheelDir - friction * skidDir, body->body->GetWorldCenter() + wheelOffset, true);*/
+
+		//body->body->ApplyForce(steerDir * throttle * engineForce, , true);
+
+		/*b2Vec2 velocity = body->body->GetLinearVelocity();
 		b2Vec2 forward = body->body->GetWorldVector(b2Vec2(0.0f, 1.0f));
 		b2Vec2 right = body->body->GetWorldVector(b2Vec2(1.0f, 0.0f));
 		float rightDot = b2Dot(right, velocity);
@@ -49,7 +62,7 @@ public:
 		b2Vec2 dir = -b2Vec2(forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle));
 		dir.Normalize();
 		//body->body->SetAngularVelocity();
-		body->body->ApplyForceToCenter(engineForce * throttle * dir - friction * rightVelocity, true);
+		body->body->ApplyForceToCenter(engineForce * throttle * dir - friction * rightVelocity, true);*/
 		// TODO: calculate the forward angle rotated
 		// TODO: rotate the car according to the new direction, not otherwise
 		// TODO: change the point of impulse to the front, not the center, the effect is very different
@@ -59,9 +72,10 @@ public:
 	}
 
 	// NOTE: consider have different cars of different pokemon, having different weights, handling, ...
+	b2Vec2 wheelOffset = { 0.0f, -8.0f };
 	float friction;
 	float engineForce;
-	float steeringSpeed;
+	float maxSteerAngle;
 	float throttle;
 	float steering;
 };
