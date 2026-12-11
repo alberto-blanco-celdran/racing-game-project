@@ -34,30 +34,39 @@ public:
 	Vehicle(ModulePhysics* physics, int x, int y)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 8, 16))
 	{
-		friction = 2.0f;
+		friction = 0.5f;
 		engineTorque = 1.0f;
-		maxSteerAngle = 30.0f;
+		maxSteerAngle = 20.0f;
+		body->body->SetTransform(body->body->GetWorldCenter(), PI); // HACK
 	}
 
 	void Update() override
 	{
-		b2Vec2 velocity = body->body->GetLinearVelocity();
 		b2Vec2 forward = body->body->GetWorldVector(FORWARD);
-		b2Vec2 right = body->body->GetWorldVector(RIGHT);
-		float steerAngle = steering * maxSteerAngle;
+		b2Vec2 engineForce = throttle * engineTorque * forward;
+		float steerAngle = maxSteerAngle * steering;
 		b2Vec2 direction = { forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle) };
-		b2Vec2 forwardDot = b2Dot(forward, velocity) * forward;
-		b2Vec2 rightDot = b2Dot(right, velocity) * right;
-		b2Vec2 engine = throttle * engineTorque * forward;
-		body->body->ApplyForceToCenter(engine, true);
-		body->body->ApplyForceToCenter(right, true);
-		float angle = atan2(velocity.x, velocity.y);
-		body->body->SetTransform(body->body->GetPosition(), angle);
-		//
+		b2Vec2 directionRight = { -direction.y, direction.x };
+		b2Vec2 frictionForce = -(b2Dot(engineForce, directionRight) * friction * directionRight); // TODO: add friction limit
+		b2Vec2 targetForce = engineForce + frictionForce;
+		body->body->ApplyForceToCenter(engineForce, true);
+		body->body->ApplyForceToCenter(frictionForce, true);
+		body->body->SetAngularVelocity(-b2Dot(engineForce, directionRight));
+
+		// Debug
+		b2Vec2 pos = body->body->GetWorldCenter();
+		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + engineForce.x), METERS_TO_PIXELS(pos.y + engineForce.y), BLUE);
+		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + direction.x), METERS_TO_PIXELS(pos.y + direction.y), PURPLE);
+		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + directionRight.x), METERS_TO_PIXELS(pos.y + directionRight.y), {0, 255, 255, 255});
+		DrawLine(METERS_TO_PIXELS(pos.x + engineForce.x), METERS_TO_PIXELS(pos.y + engineForce.y), METERS_TO_PIXELS(pos.x + engineForce.x + frictionForce.x), METERS_TO_PIXELS(pos.y + engineForce.y + frictionForce.y), RED);
+		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + targetForce.x), METERS_TO_PIXELS(pos.y + targetForce.y), BLACK);
+		DrawText("ENGINE", 8, 32, 10, BLUE);
+		DrawText("DIRECTION", 8, 48, 10, PURPLE);
+		DrawText("FRICTION", 8, 64, 10, RED);
+		DrawText("TARGET", 8, 80, 10, BLACK);
 	}
 
 	// NOTE: consider have different cars of different pokemon, having different weights, handling, ...
-	b2Vec2 wheelOffset = { 0.0f, 8.0f };
 	float friction;
 	float engineTorque;
 	float maxSteerAngle;
@@ -76,7 +85,7 @@ bool ModuleGame::Start()
 
 	App->renderer->camera.x = App->renderer->camera.y = 0;
 
-	player = new Vehicle(App->physics, 80, 80);
+	player = new Vehicle(App->physics, 160, 320);
 	entities.push_back(player);
 
 	return true;
