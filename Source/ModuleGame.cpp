@@ -42,16 +42,17 @@ public:
 
 	void Update() override
 	{
+		b2Vec2 velocity = body->body->GetLinearVelocity();
 		b2Vec2 forward = body->body->GetWorldVector(FORWARD);
 		b2Vec2 engineForce = throttle * engineTorque * forward;
 		float steerAngle = maxSteerAngle * steering;
 		b2Vec2 direction = { forward.x * cos(steerAngle) - forward.y * sin(steerAngle), forward.x * sin(steerAngle) + forward.y * cos(steerAngle) };
 		b2Vec2 directionRight = { -direction.y, direction.x };
-		b2Vec2 frictionForce = -(b2Dot(engineForce, directionRight) * friction * directionRight); // TODO: add friction limit
-		b2Vec2 targetForce = engineForce + frictionForce;
+		b2Vec2 frictionForce = -(b2Dot(velocity, directionRight) * friction * directionRight); // TODO: add friction limit
+		// b2Vec2 targetForce = engineForce + frictionForce;
 		body->body->ApplyForceToCenter(engineForce, true);
 		body->body->ApplyForceToCenter(frictionForce, true);
-		body->body->SetAngularVelocity(-b2Dot(engineForce, directionRight));
+		body->body->SetAngularVelocity(-b2Dot(velocity, directionRight));
 
 		// Debug
 		b2Vec2 pos = body->body->GetWorldCenter();
@@ -59,11 +60,11 @@ public:
 		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + direction.x), METERS_TO_PIXELS(pos.y + direction.y), PURPLE);
 		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + directionRight.x), METERS_TO_PIXELS(pos.y + directionRight.y), {0, 255, 255, 255});
 		DrawLine(METERS_TO_PIXELS(pos.x + engineForce.x), METERS_TO_PIXELS(pos.y + engineForce.y), METERS_TO_PIXELS(pos.x + engineForce.x + frictionForce.x), METERS_TO_PIXELS(pos.y + engineForce.y + frictionForce.y), RED);
-		DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + targetForce.x), METERS_TO_PIXELS(pos.y + targetForce.y), BLACK);
+		// DrawLine(METERS_TO_PIXELS(pos.x), METERS_TO_PIXELS(pos.y), METERS_TO_PIXELS(pos.x + targetForce.x), METERS_TO_PIXELS(pos.y + targetForce.y), BLACK);
 		DrawText("ENGINE", 8, 32, 10, BLUE);
 		DrawText("DIRECTION", 8, 48, 10, PURPLE);
 		DrawText("FRICTION", 8, 64, 10, RED);
-		DrawText("TARGET", 8, 80, 10, BLACK);
+		// DrawText("TARGET", 8, 80, 10, BLACK);
 	}
 
 	// NOTE: consider have different cars of different pokemon, having different weights, handling, ...
