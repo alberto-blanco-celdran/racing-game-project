@@ -4,6 +4,7 @@
 #include "ModuleGame.h"
 #include "ModuleAudio.h"
 #include "ModulePhysics.h"
+#include "ModuleWindow.h"
 
 #include <algorithm>
 #include <iostream>
@@ -84,11 +85,10 @@ bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
 
-	App->renderer->camera.x = App->renderer->camera.y = 0;
-
 	player = new Vehicle(App->physics, 160, 320);
 	entities.push_back(player);
-
+	CamUpdate();
+	background = LoadTexture("Assets/race_map.png");
 	return true;
 }
 
@@ -96,6 +96,7 @@ bool ModuleGame::Start()
 bool ModuleGame::CleanUp()
 {
 	LOG("Unloading scene...");
+	UnloadTexture(background);
 
 	return true;
 }
@@ -103,6 +104,8 @@ bool ModuleGame::CleanUp()
 // Update: draw background.
 update_status ModuleGame::Update()
 {
+	CamUpdate();
+	App->renderer->Draw(background, 0, 0);
 	// Toggle debug
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
 
@@ -138,6 +141,37 @@ update_status ModuleGame::Update()
 	}
 
 	return UPDATE_CONTINUE;
+}
+
+void ModuleGame::CamUpdate() {
+
+	const float scale = 2.0f;
+	auto& cam = App->renderer->camera;
+
+	int width = App->window->GetWidth();
+	int height = App->window->GetHeight();
+
+	float camw = width / scale;
+	float camh = height / scale;
+
+	b2Vec2 p = player->body->body->GetPosition();
+
+	float px = METERS_TO_PIXELS(p.x);
+	float py = METERS_TO_PIXELS(p.y);
+
+	float xcam = (camw / 2.0f - px);
+	float ycam = (camh / 2.0f - py);
+
+	float minX = -(width - camw);
+	float minY = -(height - camh);
+
+	if (xcam < minX) xcam = minX;
+	if (xcam > 0.0f) xcam = 0.0f;
+	if (ycam < minY) ycam = minY;
+	if (ycam > 0.0f) ycam = 0.0f;
+
+	cam.x = xcam;
+	cam.y = ycam;
 }
 
 void ModuleGame::DestroyEntity(PhysicsEntity* entity)

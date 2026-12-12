@@ -35,6 +35,15 @@ update_status ModuleRender::PreUpdate()
 	BeginTextureMode(target);
 	ClearBackground(background);
 
+	Camera2D cam2d = {};
+	
+	cam2d.offset = { camera.x, camera.y };
+	cam2d.target = { 0.0f, 0.0f };
+	cam2d.rotation = 0.0f;
+	cam2d.zoom = 1.5f;
+
+	BeginMode2D(cam2d);
+
 	return UPDATE_CONTINUE;
 }
 
@@ -54,6 +63,7 @@ update_status ModuleRender::PostUpdate()
 
 	// game has rendered -- end texture mode
 	EndTextureMode();
+	EndMode2D();
 
 	// scale viewport
 	int targetW = App->window->GetWidth();
