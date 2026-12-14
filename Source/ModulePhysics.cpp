@@ -59,6 +59,7 @@ update_status ModulePhysics::PostUpdate()
 		}	
 		world->SetGravity(b2Vec2(GRAVITY_X, -GRAVITY_Y));
 		SetTargetFPS(60.00f);
+
 		return UPDATE_CONTINUE;
 	}
 

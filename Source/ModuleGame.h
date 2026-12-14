@@ -17,6 +17,7 @@ class ModuleGame : public Module
 protected:
 	Vehicle* player;
 	Texture2D background;
+	Texture2D carP;
 
 public:
 	ModuleGame(Application* app, bool start_enabled = true);

@@ -31,14 +31,17 @@ public:
 // Drivable vehicle.
 class Vehicle : public PhysicsEntity
 {
+
 public:
-	Vehicle(ModulePhysics* physics, int x, int y)
-		: PhysicsEntity(physics->CreateRectangle(x, y, 8, 16))
+	Vehicle(ModulePhysics* physics, int x, int y, Texture2D& _texture)
+		: PhysicsEntity(physics->CreateRectangle(x, y, 8, 16)), texture(_texture)
 	{
 		friction = 0.5f;
 		engineTorque = 1.0f;
 		maxSteerAngle = 20.0f;
 		body->body->SetTransform(body->body->GetWorldCenter(), PI); // HACK
+
+
 	}
 
 	void Update() override
@@ -66,6 +69,18 @@ public:
 		DrawText("DIRECTION", 8, 48, 10, PURPLE);
 		DrawText("FRICTION", 8, 64, 10, RED);
 		// DrawText("TARGET", 8, 80, 10, BLACK);
+
+		Draw();
+	}
+
+	void Draw() {
+
+		int x, y;
+		body->GetPosition(x, y);
+		Rectangle source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
+		Rectangle dest = { (float)x, (float)y, (float)texture.width, (float)texture.height };
+		Vector2 origin = { (float)texture.width / 2.0f, (float)texture.height / 2.0f };
+		DrawTexturePro(texture, source, dest, origin, body->GetRotation() * RAD2DEG, WHITE);
 	}
 
 	// NOTE: consider have different cars of different pokemon, having different weights, handling, ...
@@ -74,6 +89,8 @@ public:
 	float maxSteerAngle;
 	float throttle;
 	float steering;
+	Texture2D texture;
+
 };
 
 ModuleGame::ModuleGame(Application* app, bool start_enabled)
@@ -84,11 +101,13 @@ ModuleGame::ModuleGame(Application* app, bool start_enabled)
 bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
+	carP = LoadTexture("Assets/player_car.png");
 
-	player = new Vehicle(App->physics, 160, 320);
+	player = new Vehicle(App->physics, 160, 320, carP);
 	entities.push_back(player);
 	CamUpdate();
 	background = LoadTexture("Assets/race_map.png");
+
 	return true;
 }
 
@@ -97,6 +116,7 @@ bool ModuleGame::CleanUp()
 {
 	LOG("Unloading scene...");
 	UnloadTexture(background);
+	UnloadTexture(carP);
 
 	return true;
 }
@@ -147,12 +167,15 @@ void ModuleGame::CamUpdate() {
 
 	const float scale = 2.0f;
 	auto& cam = App->renderer->camera;
+	
+	int windowW = App->window->GetWidth();
+	int windowH = App->window->GetHeight();
 
-	int width = App->window->GetWidth();
-	int height = App->window->GetHeight();
+	int width = background.height;
+	int height = background.width;
 
-	float camw = width / scale;
-	float camh = height / scale;
+	float camw = windowW / scale;
+	float camh = windowH / scale;
 
 	b2Vec2 p = player->body->body->GetPosition();
 
