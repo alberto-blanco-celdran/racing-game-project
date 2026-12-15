@@ -246,7 +246,7 @@ ModuleGame::ModuleGame(Application* app, bool start_enabled)
 bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
-	carP = LoadTexture("Assets/PNG/Cars/car_black_small_5.png");
+	carP = LoadTexture("Assets/penguin.png");
 
 	player = new Vehicle(this, App->physics, 1800, 2800, carP);
 	entities.push_back(player);
