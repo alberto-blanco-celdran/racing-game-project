@@ -7,6 +7,7 @@
 
 #include "raylib.h"
 #include <vector>
+#include <map>
 
 class PhysBody;
 class PhysicsEntity;
@@ -27,6 +28,18 @@ protected:
 	Texture2D p7;
 	Texture2D p8;
 	Texture2D p9;
+
+	std::map<int, Texture2D&> skins {
+		{ KEY_ONE, p1 },
+		{ KEY_TWO, p2 },
+		{ KEY_THREE, p3 },
+		{ KEY_FOUR, p4 },
+		{ KEY_FIVE, p5 },
+		{ KEY_SIX, p6 },
+		{ KEY_SEVEN, p7 },
+		{ KEY_EIGHT, p8 },
+		{ KEY_NINE, p9 },
+	};
 
 public:
 	ModuleGame(Application* app, bool start_enabled = true);

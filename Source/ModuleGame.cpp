@@ -255,7 +255,7 @@ bool ModuleGame::Start()
 	p4 = LoadTexture("Assets/penguin_green.png");
 	p5 = LoadTexture("Assets/penguin_orange.png");
 	p6 = LoadTexture("Assets/penguin_purple.png");
-	p7 = LoadTexture("Assets/penguin_red.png");
+	p7 = LoadTexture("Assets/holly_penguin.png");
 	p8 = LoadTexture("Assets/penguin_gay.png");
 	p9 = LoadTexture("Assets/penguin_lesbian.png");
 
@@ -340,15 +340,11 @@ update_status ModuleGame::Update()
 		player->steering = 0.0f;
 	}
 
-	if (IsKeyPressed(KEY_ONE)) carP = carP;
-	if (IsKeyPressed(KEY_TWO)) carP = p1;
-	if (IsKeyPressed(KEY_THREE)) carP = p2;
-	if (IsKeyPressed(KEY_FOUR)) carP = p3;
-	if (IsKeyPressed(KEY_FIVE)) carP = p4;
-	if (IsKeyPressed(KEY_SIX)) carP = p5;
-	if (IsKeyPressed(KEY_SEVEN)) carP = p6;
-	if (IsKeyPressed(KEY_EIGHT)) carP = p7;
-	if (IsKeyPressed(KEY_NINE)) carP = p8;
+	for (auto const& pair : skins) {
+		if (IsKeyPressed(pair.first)) {
+			player->texture = pair.second;
+		}
+	}
 
 	return UPDATE_CONTINUE;
 }
