@@ -32,8 +32,8 @@ class Wheel : public PhysicsEntity
 {
 private:
 	const float INERTIA_DAMP = 0.01f;
-	const float DRAG_FORCE = 0.2f; // 2.0f
-	const float MAX_LATERAL_IMPULSE = 0.3f; // NOTE: used to calculate the wheel's grip; 2.5f
+	const float DRAG_FORCE = 0.12f; // 2.0f
+	const float MAX_LATERAL_IMPULSE = 0.36f; // NOTE: used to calculate the wheel's grip; 2.5f
 
 public:
 	Wheel(ModulePhysics* physics)
@@ -101,7 +101,7 @@ class Vehicle : public PhysicsEntity
 {
 private:
 	const float STEERING_ANGLE = 35.0f * DEGTORAD; // 35.0f
-	const float STEERING_SPEED = 160.f * DEGTORAD;
+	const float STEERING_SPEED = 240.f * DEGTORAD; // 160.0f
 
 protected:
 	std::vector<Wheel*> wheels;
