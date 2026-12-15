@@ -201,7 +201,7 @@ bool ModulePhysics::CleanUp()
 }
 
 // PhysBody pointer as UserData: set it in the b2BodyDef BEFORE calling CreateBody()
-PhysBody* ModulePhysics::CreateCircle(int x, int y, int radius)
+PhysBody* ModulePhysics::CreateCircle(int x, int y, int radius, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -214,10 +214,15 @@ PhysBody* ModulePhysics::CreateCircle(int x, int y, int radius)
 
 	b2CircleShape shape;
 	shape.m_radius = PIXEL_TO_METERS(radius);
+
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
 
 	b2FixtureDef fixture;
 	fixture.shape = &shape;
 	fixture.density = 0.2f;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -225,7 +230,7 @@ PhysBody* ModulePhysics::CreateCircle(int x, int y, int radius)
 	return pbody;
 }
 
-PhysBody* ModulePhysics::CreateStaticCircle(int x, int y, int radius)
+PhysBody* ModulePhysics::CreateStaticCircle(int x, int y, int radius, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -239,9 +244,14 @@ PhysBody* ModulePhysics::CreateStaticCircle(int x, int y, int radius)
 	b2CircleShape shape;
 	shape.m_radius = PIXEL_TO_METERS(radius);
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &shape;
 	fixture.density = 1.0f;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -249,7 +259,7 @@ PhysBody* ModulePhysics::CreateStaticCircle(int x, int y, int radius)
 	return pbody;
 }
 
-PhysBody* ModulePhysics::CreateRectangle(int x, int y, int half_width, int half_height)
+PhysBody* ModulePhysics::CreateRectangle(int x, int y, int half_width, int half_height, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -263,9 +273,14 @@ PhysBody* ModulePhysics::CreateRectangle(int x, int y, int half_width, int half_
 	b2PolygonShape box;
 	box.SetAsBox(PIXEL_TO_METERS(half_width), PIXEL_TO_METERS(half_height));
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &box;
 	fixture.density = 1.0f;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -273,7 +288,7 @@ PhysBody* ModulePhysics::CreateRectangle(int x, int y, int half_width, int half_
 	return pbody;
 }
 
-PhysBody* ModulePhysics::CreateStaticRectangle(int x, int y, int half_width, int half_height)
+PhysBody* ModulePhysics::CreateStaticRectangle(int x, int y, int half_width, int half_height, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -287,9 +302,14 @@ PhysBody* ModulePhysics::CreateStaticRectangle(int x, int y, int half_width, int
 	b2PolygonShape box;
 	box.SetAsBox(PIXEL_TO_METERS(half_width), PIXEL_TO_METERS(half_height));
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &box;
 	fixture.density = 1.0f;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -298,7 +318,7 @@ PhysBody* ModulePhysics::CreateStaticRectangle(int x, int y, int half_width, int
 }
 
 // Static box that detects overlaps but does not collide (a trigger)
-PhysBody* ModulePhysics::CreateRectangleSensor(int x, int y, int half_width, int half_height)
+PhysBody* ModulePhysics::CreateRectangleSensor(int x, int y, int half_width, int half_height, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -312,9 +332,14 @@ PhysBody* ModulePhysics::CreateRectangleSensor(int x, int y, int half_width, int
 	b2PolygonShape box;
 	box.SetAsBox(PIXEL_TO_METERS(half_width), PIXEL_TO_METERS(half_height));
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &box;
 	fixture.isSensor = true;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -323,7 +348,7 @@ PhysBody* ModulePhysics::CreateRectangleSensor(int x, int y, int half_width, int
 }
 
 // size is the number of ints, not vertices
-PhysBody* ModulePhysics::CreateChain(int x, int y, const int* points, int size)
+PhysBody* ModulePhysics::CreateChain(int x, int y, const int* points, int size, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -345,8 +370,13 @@ PhysBody* ModulePhysics::CreateChain(int x, int y, const int* points, int size)
 	shape.CreateLoop(vertices, count);
 	delete[] vertices; // CreateLoop copies the vertices
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &shape;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -355,7 +385,7 @@ PhysBody* ModulePhysics::CreateChain(int x, int y, const int* points, int size)
 }
 
 // Chain abierta (NO cerrada: el primer y el ultimo punto no se unen, eso es un hueco)
-PhysBody* ModulePhysics::CreateOpenChain(int x, int y, const int* points, int size)
+PhysBody* ModulePhysics::CreateOpenChain(int x, int y, const int* points, int size, uint64_t categoryBits, uint64_t maskBits)
 {
 	PhysBody* pbody = new PhysBody();
 
@@ -380,8 +410,13 @@ PhysBody* ModulePhysics::CreateOpenChain(int x, int y, const int* points, int si
 	shape.CreateChain(vertices, count, prev, next);
 	delete[] vertices; // CreateChain copia los vertices
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &shape;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
@@ -389,7 +424,7 @@ PhysBody* ModulePhysics::CreateOpenChain(int x, int y, const int* points, int si
 	return pbody;
 }
 
-PhysBody* ModulePhysics::CreatePolygon(int x, int y, const int* points, int size) {
+PhysBody* ModulePhysics::CreatePolygon(int x, int y, const int* points, int size, uint64_t categoryBits, uint64_t maskBits) {
 
 	PhysBody* pbody = new PhysBody();
 
@@ -412,9 +447,14 @@ PhysBody* ModulePhysics::CreatePolygon(int x, int y, const int* points, int size
 	shape.Set(vertices, count);
 	delete[] vertices;
 
+	b2Filter filter;
+	filter.categoryBits = categoryBits;
+	filter.maskBits = maskBits;
+
 	b2FixtureDef fixture;
 	fixture.shape = &shape;
 	fixture.density = 1.0f;
+	fixture.filter = filter;
 	b->CreateFixture(&fixture);
 
 	pbody->body = b;
