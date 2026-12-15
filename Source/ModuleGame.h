@@ -18,6 +18,15 @@ protected:
 	Vehicle* player;
 	Texture2D background;
 	Texture2D carP;
+	Texture2D p1;
+	Texture2D p2;
+	Texture2D p3;
+	Texture2D p4;
+	Texture2D p5;
+	Texture2D p6;
+	Texture2D p7;
+	Texture2D p8;
+	Texture2D p9;
 
 public:
 	ModuleGame(Application* app, bool start_enabled = true);

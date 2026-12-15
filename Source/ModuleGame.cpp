@@ -175,6 +175,7 @@ public:
 };
 
 // I'm sorry little one.
+// YOU WILLN OT BE FORGOTTEN
 /*class Vehicle : public PhysicsEntity
 {
 
@@ -247,6 +248,16 @@ bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
 	carP = LoadTexture("Assets/penguin.png");
+	
+	p1 = LoadTexture("Assets/penguin.png");
+	p2 = LoadTexture("Assets/penguin_yellow.png");
+	p3 = LoadTexture("Assets/penguin_blue.png");
+	p4 = LoadTexture("Assets/penguin_green.png");
+	p5 = LoadTexture("Assets/penguin_orange.png");
+	p6 = LoadTexture("Assets/penguin_purple.png");
+	p7 = LoadTexture("Assets/penguin_red.png");
+	p8 = LoadTexture("Assets/penguin_gay.png");
+	p9 = LoadTexture("Assets/penguin_lesbian.png");
 
 	player = new Vehicle(this, App->physics, 1800, 2800, carP);
 	entities.push_back(player);
@@ -263,6 +274,15 @@ bool ModuleGame::CleanUp()
 	LOG("Unloading scene...");
 	UnloadTexture(background);
 	UnloadTexture(carP);
+	UnloadTexture(p1);
+	UnloadTexture(p2);
+	UnloadTexture(p3);
+	UnloadTexture(p4);
+	UnloadTexture(p5);
+	UnloadTexture(p6);
+	UnloadTexture(p7);
+	UnloadTexture(p8);
+	UnloadTexture(p9);
 
 	return true;
 }
@@ -277,6 +297,9 @@ update_status ModuleGame::Update()
 
 	// Toggle debug
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
+
+
+
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -316,6 +339,16 @@ update_status ModuleGame::Update()
 	else {
 		player->steering = 0.0f;
 	}
+
+	if (IsKeyPressed(KEY_ONE)) carP = carP;
+	if (IsKeyPressed(KEY_TWO)) carP = p1;
+	if (IsKeyPressed(KEY_THREE)) carP = p2;
+	if (IsKeyPressed(KEY_FOUR)) carP = p3;
+	if (IsKeyPressed(KEY_FIVE)) carP = p4;
+	if (IsKeyPressed(KEY_SIX)) carP = p5;
+	if (IsKeyPressed(KEY_SEVEN)) carP = p6;
+	if (IsKeyPressed(KEY_EIGHT)) carP = p7;
+	if (IsKeyPressed(KEY_NINE)) carP = p8;
 
 	return UPDATE_CONTINUE;
 }
