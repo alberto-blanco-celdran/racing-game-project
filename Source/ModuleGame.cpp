@@ -108,9 +108,9 @@ protected:
 	std::vector<b2RevoluteJoint*> joints;
 
 public:
-	Vehicle(ModuleGame* game, ModulePhysics* physics, int x, int y, Texture2D& _texture)
+	Vehicle(ModuleGame* game, ModulePhysics* physics, ModuleAudio* audio, int x, int y, Texture2D& _texture, uint _sound)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
-		, texture(_texture)
+		, Audio(audio), texture(_texture), Sound(_sound)
 	{
 		game->entities.push_back(CreateWheel(physics, -10, -20));
 		game->entities.push_back(CreateWheel(physics, 10, -20));
@@ -172,6 +172,8 @@ public:
 	float throttle = 0;
 	float steering = 0;
 	Texture2D texture;
+	ModuleAudio* Audio;
+	uint32 Sound;
 };
 
 // I'm sorry little one.
@@ -238,7 +240,7 @@ public:
 
 };*/
 
-ModuleGame::ModuleGame(Application* app, bool start_enabled)
+ModuleGame::ModuleGame(Application* app, bool start_enabled) 
 	: Module(app, start_enabled)
 {
 }
@@ -247,7 +249,7 @@ ModuleGame::ModuleGame(Application* app, bool start_enabled)
 bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
-	carP = LoadTexture("Assets/penguin.png");
+	p10 = LoadTexture("Assets/penguin_kirby.png");
 	p1 = LoadTexture("Assets/penguin.png");
 	p2 = LoadTexture("Assets/penguin_yellow.png");
 	p3 = LoadTexture("Assets/penguin_blue.png");
@@ -257,9 +259,19 @@ bool ModuleGame::Start()
 	p7 = LoadTexture("Assets/holly_penguin.png");
 	p8 = LoadTexture("Assets/penguin_gay.png");
 	p9 = LoadTexture("Assets/penguin_lesbian.png");
-	p10 = LoadTexture("Assets/penguin_kirby.png");
 
-	player = new Vehicle(this, App->physics, 1800, 2800, carP);
+	ap0 = App->audio->LoadFx("Assets/Audios/poiokirby.wav");
+	ap1 = App->audio->LoadFx("Assets/Audios/sexy.wav");
+	ap2 = App->audio->LoadFx("Assets/Audios/noot.wav");
+	ap3 = App->audio->LoadFx("Assets/Audios/shiny.wav");
+	ap4 = App->audio->LoadFx("Assets/Audios/xmas.wav");
+	ap5 = App->audio->LoadFx("Assets/Audios/orange.wav");
+	ap6 = App->audio->LoadFx("Assets/Audios/purple.wav");
+	ap7 = App->audio->LoadFx("Assets/Audios/holly.wav");
+	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
+	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
+
+	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p1, ap1);
 	entities.push_back(player);
 	CamUpdate();
 	background = LoadTexture("Assets/race_map.png");
@@ -273,7 +285,6 @@ bool ModuleGame::CleanUp()
 {
 	LOG("Unloading scene...");
 	UnloadTexture(background);
-	UnloadTexture(carP);
 	UnloadTexture(p1);
 	UnloadTexture(p2);
 	UnloadTexture(p3);
@@ -283,6 +294,7 @@ bool ModuleGame::CleanUp()
 	UnloadTexture(p7);
 	UnloadTexture(p8);
 	UnloadTexture(p9);
+	UnloadTexture(p10);
 
 	return true;
 }
@@ -338,6 +350,12 @@ update_status ModuleGame::Update()
 	}
 	else {
 		player->steering = 0.0f;
+	}
+
+	for (auto const& pair : audio) {
+		if (IsKeyPressed(pair.first)) {
+			App->audio->PlayFx(pair.second-1);
+		}
 	}
 
 	for (auto const& pair : skins) {

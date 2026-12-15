@@ -18,7 +18,6 @@ class ModuleGame : public Module
 protected:
 	Vehicle* player;
 	Texture2D background;
-	Texture2D carP;
 	Texture2D p1;
 	Texture2D p2;
 	Texture2D p3;
@@ -29,6 +28,18 @@ protected:
 	Texture2D p8;
 	Texture2D p9;
 	Texture2D p10;
+
+
+	uint32 ap1;
+	uint32 ap2;
+	uint32 ap3;
+	uint32 ap4;
+	uint32 ap5;
+	uint32 ap6;
+	uint32 ap7;
+	uint32 ap8;
+	uint32 ap9;
+	uint32 ap0;
 
 	std::map<int, Texture2D&> skins {
 		{ KEY_ONE, p1 },
@@ -42,6 +53,22 @@ protected:
 		{ KEY_NINE, p9 },
 		{ KEY_ZERO, p10 },
 	};
+
+
+	std::map<int, uint32&> audio{
+		{ KEY_ONE, ap1 },
+		{ KEY_TWO, ap2 },
+		{ KEY_THREE, ap3 },
+		{ KEY_FOUR, ap4 },
+		{ KEY_FIVE, ap5 },
+		{ KEY_SIX, ap6 },
+		{ KEY_SEVEN, ap7 },
+		{ KEY_EIGHT, ap8 },
+		{ KEY_NINE, ap9 },
+		{ KEY_ZERO, ap0 },
+	};
+
+
 
 public:
 	ModuleGame(Application* app, bool start_enabled = true);
