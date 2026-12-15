@@ -32,8 +32,8 @@ class Wheel : public PhysicsEntity
 {
 private:
 	const float INERTIA_DAMP = 0.01f;
-	const float DRAG_FORCE = 0.16f; // 2.0f
-	const float MAX_LATERAL_IMPULSE = 0.36f; // NOTE: used to calculate the wheel's grip; 2.5f
+	const float DRAG_FORCE = 0.16; // 2.0f
+	const float MAX_LATERAL_IMPULSE = 0.44f; // NOTE: used to calculate the wheel's grip; 2.5f
 
 public:
 	Wheel(ModulePhysics* physics)
