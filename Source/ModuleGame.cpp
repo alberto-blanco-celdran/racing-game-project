@@ -33,12 +33,12 @@ class Wheel : public PhysicsEntity
 private:
 	const float INERTIA_DAMP = 0.1f;
 	const float DRAG_FORCE = 2.0f;
-	const float MAX_STEER_ANGLE = 15.0f;
+	const float STEER_TORQUE = 15.0f;
 	const float MAX_LATERAL_IMPULSE = 2.5f; // NOTE: used to calculate the wheel's grip
 
 public:
 	Wheel(ModulePhysics* physics)
-		: PhysicsEntity(physics->CreateRectangle(0, 0, 2, 4, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
+		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
 	{
 		
 	}
@@ -87,7 +87,7 @@ public:
 
 	void UpdateTurn()
 	{
-		body->body->ApplyTorque(MAX_STEER_ANGLE * steering, true);
+		body->body->ApplyTorque(STEER_TORQUE * steering, true);
 	}
 
 	void Update() override
@@ -113,13 +113,13 @@ protected:
 
 public:
 	Vehicle(ModuleGame* game, ModulePhysics* physics, int x, int y, Texture2D& _texture)
-		: PhysicsEntity(physics->CreateRectangle(x, y, 8, 16))
+		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
 		, texture(_texture)
 	{
-		game->entities.push_back(CreateFrontWheel(physics, 0, 0));
-		game->entities.push_back(CreateFrontWheel(physics, 6, 0));
-		game->entities.push_back(CreateRearWheel(physics, 0, 12));
-		game->entities.push_back(CreateRearWheel(physics, 6, 12));
+		game->entities.push_back(CreateFrontWheel(physics, -10, -20));
+		game->entities.push_back(CreateFrontWheel(physics, 10, -20));
+		game->entities.push_back(CreateRearWheel(physics, -10, 20));
+		game->entities.push_back(CreateRearWheel(physics, 10, 20));
 	}
 
 	~Vehicle()
@@ -138,7 +138,7 @@ public:
 
 		Wheel* wheel = new Wheel(physics);
 		jointDef.bodyB = wheel->body->body;
-		jointDef.localAnchorA.Set(x, y);
+		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
 		wheels.push_back(wheel); // register as a wheel from this vehicle
 		steeringJoints.push_back((b2RevoluteJoint*)physics->CreateJoint(jointDef)); // create (and register) joint
 
@@ -153,7 +153,7 @@ public:
 
 		Wheel* wheel = new Wheel(physics);
 		jointDef.bodyB = wheel->body->body;
-		jointDef.localAnchorA.Set(x, y);
+		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
 		wheels.push_back(wheel); // register as wheel from this vehicle
 		physics->CreateJoint(jointDef); // create joint
 

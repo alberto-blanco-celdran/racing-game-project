@@ -19,7 +19,7 @@
 #define PIXEL_TO_METERS(p)  ((float) METER_PER_PIXEL * (p))
 
 // Relative vectors
-#define FORWARD	b2Vec2(0.0f, 1.0f)
+#define FORWARD	b2Vec2(0.0f, -1.0f)
 #define RIGHT	b2Vec2(1.0f, 0.0f)
 
 
