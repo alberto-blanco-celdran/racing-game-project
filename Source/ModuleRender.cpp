@@ -56,14 +56,14 @@ update_status ModuleRender::Update()
 // PostUpdate present buffer to screen
 update_status ModuleRender::PostUpdate()
 {
-    // draw FPS counter on top of everything
-	if (App->physics->debug) {
-		DrawFPS(10, 10);
-	}
+	// world was rendered, end camera
+	EndMode2D();
+
+	// draw FPS counter on top of everything
+	if (App->physics->debug) DrawFPS(10, 10);
 
 	// game has rendered -- end texture mode
 	EndTextureMode();
-	EndMode2D();
 
 	// scale viewport
 	int targetW = App->window->GetWidth();

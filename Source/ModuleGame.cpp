@@ -7,7 +7,7 @@
 #include "ModuleWindow.h"
 
 #include <algorithm>
-#include <iostream>
+#include <iostream> // DEBUG
 
 // Base class for everything in the scene that has a physics body.
 class PhysicsEntity
@@ -21,15 +21,161 @@ protected:
 
 public:
 	virtual ~PhysicsEntity() = default;
-
 	virtual void Update() = 0;
 
 	PhysBody* body;
 	bool markedForDeletion;
 };
 
+// A vehicle's wheel.
+class Wheel : public PhysicsEntity
+{
+private:
+	const float INERTIA_DAMP = 0.01f;
+	const float DRAG_FORCE = 0.2f; // 2.0f
+	const float MAX_LATERAL_IMPULSE = 0.3f; // NOTE: used to calculate the wheel's grip; 2.5f
+
+public:
+	Wheel(ModulePhysics* physics)
+		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
+	{
+	}
+
+	b2Vec2 GetForwardVelocity()
+	{
+		b2Vec2 forward = body->body->GetWorldVector(FORWARD);
+		return b2Dot(forward, body->body->GetLinearVelocity()) * forward;
+	}
+
+	b2Vec2 GetLateralVelocity()
+	{
+		b2Vec2 right = body->body->GetWorldVector(RIGHT);
+		return b2Dot(right, body->body->GetLinearVelocity()) * right;
+	}
+
+	void UpdateFriction()
+	{
+		// make it roll
+		b2Vec2 impulse = body->body->GetMass() * -GetLateralVelocity();
+		float impulseLen = impulse.Length();
+		if (impulseLen > MAX_LATERAL_IMPULSE) impulse *= MAX_LATERAL_IMPULSE / impulseLen; // allow skidding
+		body->body->ApplyLinearImpulse(impulse, body->body->GetWorldCenter(), false);
+		body->body->ApplyAngularImpulse(INERTIA_DAMP * body->body->GetInertia() * -body->body->GetAngularVelocity(), false);
+
+		// apply drag
+		b2Vec2 forwardNormal = GetForwardVelocity();
+		float forwardSpeed = forwardNormal.Normalize();
+		float dragForceMag = -DRAG_FORCE * forwardSpeed;
+		body->body->ApplyForce(dragForceMag * forwardNormal, body->body->GetWorldCenter(), true );
+	}
+
+	void UpdateDrive()
+	{
+		if (throttle == 0) return;
+		float desiredSpeed = throttle > 0 ? maxForwardSpeed * throttle : maxBackwardSpeed * throttle;
+
+		// get current speed
+		b2Vec2 forwardNormal = body->body->GetWorldVector(FORWARD);
+		float speed = b2Dot(GetForwardVelocity(), forwardNormal);
+
+		// apply force
+		if (desiredSpeed == speed) return;
+		float force = desiredSpeed > speed ? maxDriveForce : -maxDriveForce;
+		body->body->ApplyForce(force * forwardNormal, body->body->GetWorldCenter(), true);
+	}
+
+	void Update() override
+	{
+		UpdateFriction();
+		UpdateDrive();
+	}
+
+	float maxForwardSpeed = 40.0f;
+	float maxBackwardSpeed = 8.0f;
+	float maxDriveForce = 14.0f;
+	float throttle = 0;
+};
+
 // Drivable vehicle.
 class Vehicle : public PhysicsEntity
+{
+private:
+	const float STEERING_ANGLE = 35.0f * DEGTORAD; // 35.0f
+	const float STEERING_SPEED = 160.f * DEGTORAD;
+
+protected:
+	std::vector<Wheel*> wheels;
+	std::vector<b2RevoluteJoint*> joints;
+
+public:
+	Vehicle(ModuleGame* game, ModulePhysics* physics, int x, int y, Texture2D& _texture)
+		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
+		, texture(_texture)
+	{
+		game->entities.push_back(CreateWheel(physics, -10, -20));
+		game->entities.push_back(CreateWheel(physics, 10, -20));
+		game->entities.push_back(CreateWheel(physics, -10, 20));
+		game->entities.push_back(CreateWheel(physics, 10, 20));
+	}
+
+	~Vehicle()
+	{
+		for (const auto& wheel : wheels) wheel->markedForDeletion = true;
+	}
+
+	Wheel* CreateWheel(ModulePhysics* physics, int x, int y)
+	{
+		b2RevoluteJointDef jointDef;
+		jointDef.bodyA = body->body;
+		jointDef.enableLimit = true;
+		jointDef.lowerAngle = 0;
+		jointDef.upperAngle = 0;
+		jointDef.localAnchorB.SetZero(); // anchor is on the center of the wheel
+
+		Wheel* wheel = new Wheel(physics);
+		jointDef.bodyB = wheel->body->body;
+		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
+		joints.push_back((b2RevoluteJoint*)physics->CreateJoint(jointDef));
+		wheels.push_back(wheel);
+
+		return wheel;
+	}
+
+	void Draw()
+	{
+		int x, y;
+		body->GetPosition(x, y);
+		Rectangle source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
+		Rectangle dest = { (float)x, (float)y, (float)texture.width, (float)texture.height };
+		Vector2 origin = { (float)texture.width / 2.0f, (float)texture.height / 2.0f };
+		DrawTexturePro(texture, source, dest, origin, body->GetRotation() * RAD2DEG, WHITE);
+	}
+
+	void Update() override
+	{
+		// steering
+		float turnRate = STEERING_SPEED / 60.0f; // TODO: MAKE THIS FRAMERATE INDEPENDENT!!!
+		float angle = joints[0]->GetJointAngle();
+		angle += b2Clamp((STEERING_ANGLE * steering) - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
+
+		// update wheels
+		for (int i = 0; i < 2; i++)
+		{
+			joints[i]->SetLimits(angle, angle);
+			wheels[i + 2]->throttle = throttle;
+		}
+
+		// draw body
+		Draw();
+	}
+
+	float throttle = 0;
+	float steering = 0;
+	Texture2D texture;
+};
+
+// I'm sorry little one.
+/*class Vehicle : public PhysicsEntity
 {
 
 public:
@@ -40,8 +186,6 @@ public:
 		engineTorque = 1.0f;
 		maxSteerAngle = 20.0f;
 		body->body->SetTransform(body->body->GetWorldCenter(), PI); // HACK
-
-
 	}
 
 	void Update() override
@@ -87,15 +231,16 @@ public:
 	float friction;
 	float engineTorque;
 	float maxSteerAngle;
-	float throttle;
-	float steering;
+	float throttle = 0;
+	float steering = 0;
 	Texture2D texture;
 
-};
+};*/
 
 ModuleGame::ModuleGame(Application* app, bool start_enabled)
 	: Module(app, start_enabled)
-{}
+{
+}
 
 // Load assets.
 bool ModuleGame::Start()
@@ -103,10 +248,11 @@ bool ModuleGame::Start()
 	LOG("Loading assets...");
 	carP = LoadTexture("Assets/PNG/Cars/car_black_small_5.png");
 
-	player = new Vehicle(App->physics, 160, 320, carP);
+	player = new Vehicle(this, App->physics, 1800, 2800, carP);
 	entities.push_back(player);
 	CamUpdate();
 	background = LoadTexture("Assets/race_map.png");
+	App->renderer->SetBackgroundColor({ 140, 150, 0, 255 });
 
 	return true;
 }
@@ -121,39 +267,50 @@ bool ModuleGame::CleanUp()
 	return true;
 }
 
-// Update: draw background.
+// Update.
 update_status ModuleGame::Update()
 {
-	CamUpdate();
-	App->renderer->Draw(background, 0, 0);
+	Rectangle source = { 0.0f, 0.0f, 740.0f, 435.0f };
+	Rectangle dest = { 0.0f, 0.0f, source.width * 6.0f, source.height * 6.0f };
+	Vector2 origin = { 0.0f, 0.0f };
+	DrawTexturePro(background, source, dest, origin, 0, WHITE);
+
 	// Toggle debug
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
 	{
-		if (entity->markedForDeletion) {
+		if (entity->markedForDeletion)
+		{
 			DestroyEntity(entity);
 			continue;
 		}
 		entity->Update();
 	}
 
+	// Update camera
+	CamUpdate();
+
 	// Car input
-	if (IsKeyDown(KEY_UP)) {
+	if (IsKeyDown(KEY_UP))
+	{
 		player->throttle = 1.0f;
 	}
-	else if (IsKeyDown(KEY_DOWN)) {
+	else if (IsKeyDown(KEY_DOWN))
+	{
 		player->throttle = -1.0f;
 	}
 	else {
 		player->throttle = 0.0f;
 	}
 
-	if (IsKeyDown(KEY_LEFT)) {
+	if (IsKeyDown(KEY_LEFT))
+	{
 		player->steering = -1.0f;
 	}
-	else if (IsKeyDown(KEY_RIGHT)) {
+	else if (IsKeyDown(KEY_RIGHT))
+	{
 		player->steering = 1.0f;
 	}
 	else {
@@ -164,8 +321,6 @@ update_status ModuleGame::Update()
 }
 
 void ModuleGame::CamUpdate() {
-
-	const float scale = 2.0f;
 	auto& cam = App->renderer->camera;
 	
 	int windowW = App->window->GetWidth();
@@ -174,8 +329,8 @@ void ModuleGame::CamUpdate() {
 	int width = background.height;
 	int height = background.width;
 
-	float camw = windowW / scale;
-	float camh = windowH / scale;
+	float camw = windowW;
+	float camh = windowH;
 
 	b2Vec2 p = player->body->body->GetPosition();
 
@@ -185,13 +340,13 @@ void ModuleGame::CamUpdate() {
 	float xcam = (camw / 2.0f - px);
 	float ycam = (camh / 2.0f - py);
 
-	float minX = -(width - camw);
+	/*float minX = -(width - camw);
 	float minY = -(height - camh);
 
 	if (xcam < minX) xcam = minX;
 	if (xcam > 0.0f) xcam = 0.0f;
 	if (ycam < minY) ycam = minY;
-	if (ycam > 0.0f) ycam = 0.0f;
+	if (ycam > 0.0f) ycam = 0.0f;*/
 
 	cam.x = xcam;
 	cam.y = ycam;

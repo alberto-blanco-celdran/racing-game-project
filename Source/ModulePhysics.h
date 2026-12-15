@@ -19,7 +19,7 @@
 #define PIXEL_TO_METERS(p)  ((float) METER_PER_PIXEL * (p))
 
 // Relative vectors
-#define FORWARD	b2Vec2(0.0f, 1.0f)
+#define FORWARD	b2Vec2(0.0f, -1.0f)
 #define RIGHT	b2Vec2(1.0f, 0.0f)
 
 
@@ -52,14 +52,14 @@ public:
 	update_status PostUpdate();
 	bool CleanUp();
 
-	PhysBody* CreateCircle(int x, int y, int radius);
-	PhysBody* CreateStaticCircle(int x, int y, int radius);
-	PhysBody* CreateRectangle(int x, int y, int half_width, int half_height);
-	PhysBody* CreateStaticRectangle(int x, int y, int half_width, int half_height);
-	PhysBody* CreateRectangleSensor(int x, int y, int half_width, int half_height);
-	PhysBody* CreateChain(int x, int y, const int* points, int size);
-	PhysBody* CreateOpenChain(int x, int y, const int* points, int size);
-	PhysBody* CreatePolygon(int x, int y, const int* points, int size);
+	PhysBody* CreateCircle(int x, int y, int radius, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateStaticCircle(int x, int y, int radius, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateRectangle(int x, int y, int half_width, int half_height, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateStaticRectangle(int x, int y, int half_width, int half_height, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateRectangleSensor(int x, int y, int half_width, int half_height, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateChain(int x, int y, const int* points, int size, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreateOpenChain(int x, int y, const int* points, int size, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
+	PhysBody* CreatePolygon(int x, int y, const int* points, int size, uint64_t categoryBits = 1, uint64_t maskBits = UINT64_MAX);
 	b2Joint* CreateJoint(b2JointDef& def);
 
 	void BeginContact(b2Contact* contact) override;
