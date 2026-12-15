@@ -248,16 +248,16 @@ bool ModuleGame::Start()
 {
 	LOG("Loading assets...");
 	carP = LoadTexture("Assets/penguin.png");
-	
 	p1 = LoadTexture("Assets/penguin.png");
 	p2 = LoadTexture("Assets/penguin_yellow.png");
 	p3 = LoadTexture("Assets/penguin_blue.png");
-	p4 = LoadTexture("Assets/penguin_green.png");
+	p4 = LoadTexture("Assets/penguin_xmas.png");
 	p5 = LoadTexture("Assets/penguin_orange.png");
 	p6 = LoadTexture("Assets/penguin_purple.png");
 	p7 = LoadTexture("Assets/holly_penguin.png");
 	p8 = LoadTexture("Assets/penguin_gay.png");
 	p9 = LoadTexture("Assets/penguin_lesbian.png");
+	p10 = LoadTexture("Assets/penguin_kirby.png");
 
 	player = new Vehicle(this, App->physics, 1800, 2800, carP);
 	entities.push_back(player);

@@ -28,6 +28,7 @@ protected:
 	Texture2D p7;
 	Texture2D p8;
 	Texture2D p9;
+	Texture2D p10;
 
 	std::map<int, Texture2D&> skins {
 		{ KEY_ONE, p1 },
@@ -39,6 +40,7 @@ protected:
 		{ KEY_SEVEN, p7 },
 		{ KEY_EIGHT, p8 },
 		{ KEY_NINE, p9 },
+		{ KEY_ZERO, p10 },
 	};
 
 public:
