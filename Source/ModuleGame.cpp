@@ -31,16 +31,14 @@ public:
 class Wheel : public PhysicsEntity
 {
 private:
-	const float INERTIA_DAMP = 0.1f;
-	const float DRAG_FORCE = 2.0f;
-	const float STEER_TORQUE = 15.0f;
-	const float MAX_LATERAL_IMPULSE = 2.5f; // NOTE: used to calculate the wheel's grip
+	const float INERTIA_DAMP = 0.01f;
+	const float DRAG_FORCE = 0.2f; // 2.0f
+	const float MAX_LATERAL_IMPULSE = 0.3f; // NOTE: used to calculate the wheel's grip; 2.5f
 
 public:
 	Wheel(ModulePhysics* physics)
 		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
 	{
-		
 	}
 
 	b2Vec2 GetForwardVelocity()
@@ -73,6 +71,7 @@ public:
 
 	void UpdateDrive()
 	{
+		if (throttle == 0) return;
 		float desiredSpeed = throttle > 0 ? maxForwardSpeed * throttle : maxBackwardSpeed * throttle;
 
 		// get current speed
@@ -80,46 +79,43 @@ public:
 		float speed = b2Dot(GetForwardVelocity(), forwardNormal);
 
 		// apply force
+		if (desiredSpeed == speed) return;
 		float force = desiredSpeed > speed ? maxDriveForce : -maxDriveForce;
-		if (std::abs(force) < 0.01f) return; // NOTE: avoids unnecessary near zero forces being applied
 		body->body->ApplyForce(force * forwardNormal, body->body->GetWorldCenter(), true);
-	}
-
-	void UpdateTurn()
-	{
-		body->body->ApplyTorque(STEER_TORQUE * steering, true);
 	}
 
 	void Update() override
 	{
 		UpdateFriction();
 		UpdateDrive();
-		UpdateTurn();
 	}
 
-	float maxForwardSpeed = 100.0f;
-	float maxBackwardSpeed = 20.0f;
-	float maxDriveForce = 150.0f;
+	float maxForwardSpeed = 40.0f;
+	float maxBackwardSpeed = 8.0f;
+	float maxDriveForce = 14.0f;
 	float throttle = 0;
-	float steering = 0;
 };
 
 // Drivable vehicle.
 class Vehicle : public PhysicsEntity
 {
+private:
+	const float STEERING_ANGLE = 35.0f * DEGTORAD; // 35.0f
+	const float STEERING_SPEED = 160.f * DEGTORAD;
+
 protected:
 	std::vector<Wheel*> wheels;
-	std::vector<b2RevoluteJoint*> steeringJoints;
+	std::vector<b2RevoluteJoint*> joints;
 
 public:
 	Vehicle(ModuleGame* game, ModulePhysics* physics, int x, int y, Texture2D& _texture)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
 		, texture(_texture)
 	{
-		game->entities.push_back(CreateFrontWheel(physics, -10, -20));
-		game->entities.push_back(CreateFrontWheel(physics, 10, -20));
-		game->entities.push_back(CreateRearWheel(physics, -10, 20));
-		game->entities.push_back(CreateRearWheel(physics, 10, 20));
+		game->entities.push_back(CreateWheel(physics, -10, -20));
+		game->entities.push_back(CreateWheel(physics, 10, -20));
+		game->entities.push_back(CreateWheel(physics, -10, 20));
+		game->entities.push_back(CreateWheel(physics, 10, 20));
 	}
 
 	~Vehicle()
@@ -127,35 +123,20 @@ public:
 		for (const auto& wheel : wheels) wheel->markedForDeletion = true;
 	}
 
-	Wheel* CreateFrontWheel(ModulePhysics* physics, int x, int y)
+	Wheel* CreateWheel(ModulePhysics* physics, int x, int y)
 	{
 		b2RevoluteJointDef jointDef;
 		jointDef.bodyA = body->body;
 		jointDef.enableLimit = true;
-		jointDef.lowerAngle = 0; // DEBUG
-		jointDef.upperAngle = 0; // DEBUG
+		jointDef.lowerAngle = 0;
+		jointDef.upperAngle = 0;
 		jointDef.localAnchorB.SetZero(); // anchor is on the center of the wheel
 
 		Wheel* wheel = new Wheel(physics);
 		jointDef.bodyB = wheel->body->body;
 		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
-		wheels.push_back(wheel); // register as a wheel from this vehicle
-		steeringJoints.push_back((b2RevoluteJoint*)physics->CreateJoint(jointDef)); // create (and register) joint
-
-		return wheel;
-	}
-
-	Wheel* CreateRearWheel(ModulePhysics* physics, int x, int y)
-	{
-		b2WeldJointDef jointDef;
-		jointDef.bodyA = body->body;
-		jointDef.localAnchorB.SetZero(); // anchor is on the center of the wheel
-
-		Wheel* wheel = new Wheel(physics);
-		jointDef.bodyB = wheel->body->body;
-		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
-		wheels.push_back(wheel); // register as wheel from this vehicle
-		physics->CreateJoint(jointDef); // create joint
+		joints.push_back((b2RevoluteJoint*)physics->CreateJoint(jointDef));
+		wheels.push_back(wheel);
 
 		return wheel;
 	}
@@ -172,11 +153,19 @@ public:
 
 	void Update() override
 	{
+		// steering
+		float turnRate = STEERING_SPEED / 60.0f; // TODO: MAKE THIS FRAMERATE INDEPENDENT!!!
+		float angle = joints[0]->GetJointAngle();
+		angle += b2Clamp((STEERING_ANGLE * steering) - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
+
+		// update wheels
 		for (int i = 0; i < 2; i++)
 		{
-			wheels[i]->steering = steering;
+			joints[i]->SetLimits(angle, angle);
 			wheels[i + 2]->throttle = throttle;
 		}
+
+		// draw body
 		Draw();
 	}
 
@@ -185,7 +174,7 @@ public:
 	Texture2D texture;
 };
 
-// Drivable vehicle.
+// I'm sorry little one.
 /*class Vehicle : public PhysicsEntity
 {
 
@@ -197,8 +186,6 @@ public:
 		engineTorque = 1.0f;
 		maxSteerAngle = 20.0f;
 		body->body->SetTransform(body->body->GetWorldCenter(), PI); // HACK
-
-
 	}
 
 	void Update() override
@@ -252,7 +239,8 @@ public:
 
 ModuleGame::ModuleGame(Application* app, bool start_enabled)
 	: Module(app, start_enabled)
-{}
+{
+}
 
 // Load assets.
 bool ModuleGame::Start()
@@ -260,10 +248,11 @@ bool ModuleGame::Start()
 	LOG("Loading assets...");
 	carP = LoadTexture("Assets/PNG/Cars/car_black_small_5.png");
 
-	player = new Vehicle(this, App->physics, 160, 320, carP);
+	player = new Vehicle(this, App->physics, 1800, 2800, carP);
 	entities.push_back(player);
 	CamUpdate();
 	background = LoadTexture("Assets/race_map.png");
+	App->renderer->SetBackgroundColor({ 140, 150, 0, 255 });
 
 	return true;
 }
@@ -281,7 +270,10 @@ bool ModuleGame::CleanUp()
 // Update.
 update_status ModuleGame::Update()
 {
-	App->renderer->Draw(background, 0, 0);
+	Rectangle source = { 0.0f, 0.0f, 740.0f, 435.0f };
+	Rectangle dest = { 0.0f, 0.0f, source.width * 6.0f, source.height * 6.0f };
+	Vector2 origin = { 0.0f, 0.0f };
+	DrawTexturePro(background, source, dest, origin, 0, WHITE);
 
 	// Toggle debug
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
@@ -289,7 +281,8 @@ update_status ModuleGame::Update()
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
 	{
-		if (entity->markedForDeletion) {
+		if (entity->markedForDeletion)
+		{
 			DestroyEntity(entity);
 			continue;
 		}
@@ -300,20 +293,24 @@ update_status ModuleGame::Update()
 	CamUpdate();
 
 	// Car input
-	if (IsKeyDown(KEY_UP)) {
+	if (IsKeyDown(KEY_UP))
+	{
 		player->throttle = 1.0f;
 	}
-	else if (IsKeyDown(KEY_DOWN)) {
+	else if (IsKeyDown(KEY_DOWN))
+	{
 		player->throttle = -1.0f;
 	}
 	else {
 		player->throttle = 0.0f;
 	}
 
-	if (IsKeyDown(KEY_LEFT)) {
+	if (IsKeyDown(KEY_LEFT))
+	{
 		player->steering = -1.0f;
 	}
-	else if (IsKeyDown(KEY_RIGHT)) {
+	else if (IsKeyDown(KEY_RIGHT))
+	{
 		player->steering = 1.0f;
 	}
 	else {
@@ -324,8 +321,6 @@ update_status ModuleGame::Update()
 }
 
 void ModuleGame::CamUpdate() {
-
-	const float scale = 2.0f;
 	auto& cam = App->renderer->camera;
 	
 	int windowW = App->window->GetWidth();
@@ -334,8 +329,8 @@ void ModuleGame::CamUpdate() {
 	int width = background.height;
 	int height = background.width;
 
-	float camw = windowW / scale;
-	float camh = windowH / scale;
+	float camw = windowW;
+	float camh = windowH;
 
 	b2Vec2 p = player->body->body->GetPosition();
 
@@ -345,13 +340,13 @@ void ModuleGame::CamUpdate() {
 	float xcam = (camw / 2.0f - px);
 	float ycam = (camh / 2.0f - py);
 
-	float minX = -(width - camw);
+	/*float minX = -(width - camw);
 	float minY = -(height - camh);
 
 	if (xcam < minX) xcam = minX;
 	if (xcam > 0.0f) xcam = 0.0f;
 	if (ycam < minY) ycam = minY;
-	if (ycam > 0.0f) ycam = 0.0f;
+	if (ycam > 0.0f) ycam = 0.0f;*/
 
 	cam.x = xcam;
 	cam.y = ycam;
