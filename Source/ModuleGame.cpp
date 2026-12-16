@@ -36,6 +36,8 @@ private:
 	const float MAX_LATERAL_IMPULSE = 0.44f; // NOTE: used to calculate the wheel's grip; 2.5f
 
 public:
+	float boost = 1.0f;
+
 	Wheel(ModulePhysics* physics)
 		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
 	{
@@ -72,7 +74,7 @@ public:
 	void UpdateDrive()
 	{
 		if (throttle == 0) return;
-		float desiredSpeed = throttle > 0 ? maxForwardSpeed * throttle : maxBackwardSpeed * throttle;
+		float desiredSpeed = throttle > 0 ? maxForwardSpeed * throttle * boost: maxBackwardSpeed * throttle * boost;
 
 		// get current speed
 		b2Vec2 forwardNormal = body->body->GetWorldVector(FORWARD);
@@ -80,8 +82,10 @@ public:
 
 		// apply force
 		if (desiredSpeed == speed) return;
-		float force = desiredSpeed > speed ? maxDriveForce : -maxDriveForce;
+		float force = desiredSpeed > speed ? maxDriveForce * boost : -maxDriveForce * boost;
+
 		body->body->ApplyForce(force * forwardNormal, body->body->GetWorldCenter(), true);
+
 	}
 
 	void Update() override
@@ -108,6 +112,11 @@ protected:
 	std::vector<b2RevoluteJoint*> joints;
 
 public:
+	float turboBoost = 0.0f;
+	float turboTimer = 0.0f;
+	float turboCDtimer = 0.0f;
+	float boost = 1.0f;
+
 	Vehicle(ModuleGame* game, ModulePhysics* physics, ModuleAudio* audio, int x, int y, Texture2D& _texture, uint _sound)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
 		, Audio(audio), texture(_texture), Sound(_sound)
@@ -141,6 +150,27 @@ public:
 		return wheel;
 	}
 
+	void Turbo() {
+		if (turboCDtimer > 0.0f) return;
+		turboTimer = 4.0f;
+		turboCDtimer = 10.0f;
+		LOG("Turbo activated!");
+
+	}
+
+	void Timers(float dt) {
+
+		if (turboTimer > 0.0f) turboTimer -= dt;
+
+		if (turboCDtimer > 0.0f) turboCDtimer -= dt;
+
+		if (turboTimer > 0.0) {
+			boost = 1.5f;
+		}
+		else boost = 1.0f;
+
+	}
+
 	void Draw()
 	{
 		int x, y;
@@ -163,6 +193,7 @@ public:
 		{
 			joints[i]->SetLimits(angle, angle);
 			wheels[i + 2]->throttle = throttle;
+			wheels[i + 2]->boost = boost;
 		}
 
 		// draw body
@@ -302,35 +333,19 @@ bool ModuleGame::CleanUp()
 // Update.
 update_status ModuleGame::Update()
 {
-	Timers(GetFrameTime());
+	player->Timers(GetFrameTime());
 	
 	Rectangle source = { 0.0f, 0.0f, 740.0f, 435.0f };
 	Rectangle dest = { 0.0f, 0.0f, source.width * 6.0f, source.height * 6.0f };
 	Vector2 origin = { 0.0f, 0.0f };
+
 	DrawTexturePro(background, source, dest, origin, 0, WHITE);
 
 	// Toggle debug
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
 
 
-	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE) && !turboTimerBool) {
-		turboTimer = 8.0f;
-		turboCDtimer = 15.0f;
-		turboTimerBool = true;
-		LOG("Turbo activated!");
-	}
-
-	if (turboTimer > 0.0f) {
-		player->throttle += 1;
-		LOG("Turbo activated!");
-	} 
-
-	if (turboCDtimer <= 0.0f) {
-		turboTimerBool = false;	
-	}
-
-	if (player->throttle >= 1.01 && turboTimer <= 0.0f) player->throttle = 1.00f;
-	TraceLog(LOG_INFO, "TIMER: SPEED: %02.03f milliseconds", player->throttle);
+	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE)) player->Turbo();
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -384,14 +399,6 @@ update_status ModuleGame::Update()
 	}
 
 	return UPDATE_CONTINUE;
-}
-
-void ModuleGame::Timers(float dt) {
-	
-	if (turboTimer > 0.0f) turboTimer -= dt;
-
-	if (turboCDtimer > 0.0f) turboCDtimer -= dt;
-
 }
 
 void ModuleGame::CamUpdate() {

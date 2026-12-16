@@ -82,14 +82,11 @@ public:
 
 	// void OnCollision(PhysBody* bodyA, PhysBody* bodyB) override;
 
-	void Timers(float dt);
 	void CamUpdate();
 	void DestroyEntity(PhysicsEntity* entity);
 	void DestroyAllEntities();
 
-	float turboTimer = 0.0f;
-	float turboCDtimer = 0.0f;
-	bool turboTimerBool = false;
+
 	bool debug = false; // TODO: change to 'false' before Release
 	std::vector<PhysicsEntity*> entities;
 };
