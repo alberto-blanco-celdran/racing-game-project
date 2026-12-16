@@ -302,6 +302,8 @@ bool ModuleGame::CleanUp()
 // Update.
 update_status ModuleGame::Update()
 {
+	Timers(GetFrameTime());
+	
 	Rectangle source = { 0.0f, 0.0f, 740.0f, 435.0f };
 	Rectangle dest = { 0.0f, 0.0f, source.width * 6.0f, source.height * 6.0f };
 	Vector2 origin = { 0.0f, 0.0f };
@@ -311,7 +313,24 @@ update_status ModuleGame::Update()
 	if (IsKeyPressed(KEY_F1)) debug = !debug;
 
 
+	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE) && !turboTimerBool) {
+		turboTimer = 8.0f;
+		turboCDtimer = 15.0f;
+		turboTimerBool = true;
+		LOG("Turbo activated!");
+	}
 
+	if (turboTimer > 0.0f) {
+		player->throttle += 1;
+		LOG("Turbo activated!");
+	} 
+
+	if (turboCDtimer <= 0.0f) {
+		turboTimerBool = false;	
+	}
+
+	if (player->throttle >= 1.01 && turboTimer <= 0.0f) player->throttle = 1.00f;
+	TraceLog(LOG_INFO, "TIMER: SPEED: %02.03f milliseconds", player->throttle);
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -365,6 +384,14 @@ update_status ModuleGame::Update()
 	}
 
 	return UPDATE_CONTINUE;
+}
+
+void ModuleGame::Timers(float dt) {
+	
+	if (turboTimer > 0.0f) turboTimer -= dt;
+
+	if (turboCDtimer > 0.0f) turboCDtimer -= dt;
+
 }
 
 void ModuleGame::CamUpdate() {
