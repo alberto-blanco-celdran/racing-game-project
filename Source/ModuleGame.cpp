@@ -32,12 +32,14 @@ class Wheel : public PhysicsEntity
 {
 private:
 	const float INERTIA_DAMP = 0.01f;
-	const float DRAG_FORCE = 0.16; // 2.0f
-	const float MAX_LATERAL_IMPULSE = 0.44f; // NOTE: used to calculate the wheel's grip; 2.5f
+	const float DRAG_FORCE = 0.14; // how much wheels are slowed down by the floor
+	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
+	const float BRAKES_DAMP = 7.0f;
+	const float HANDBRAKE_DAMP = 2.0f;
 
 public:
 	Wheel(ModulePhysics* physics)
-		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0)) // NOTE: tutorial tire size was 0.5f, 1.25f -- take into account when adjusting properties
+		: PhysicsEntity(physics->CreateRectangle(0, 0, 4, 8, 0, 0))
 	{
 	}
 
@@ -55,17 +57,35 @@ public:
 
 	void UpdateFriction()
 	{
+		float dragForce = DRAG_FORCE;
+		float maxLateralImpulse = MAX_LATERAL_IMPULSE;
+
+		// braking (and handbraking)
+		if (handbrake)
+		{
+			dragForce *= handbrakeForce;
+			maxLateralImpulse /= handbrakeForce / HANDBRAKE_DAMP;
+		}
+		else
+		{
+			if (brakes > 0)
+			{
+				dragForce *= 1.0f + (brakesForce - 1.0f) * brakes;
+				maxLateralImpulse /= 1.0f + (brakesForce / BRAKES_DAMP - 1.0f) * brakes;
+			}
+		}
+
 		// make it roll
 		b2Vec2 impulse = body->body->GetMass() * -GetLateralVelocity();
 		float impulseLen = impulse.Length();
-		if (impulseLen > MAX_LATERAL_IMPULSE) impulse *= MAX_LATERAL_IMPULSE / impulseLen; // allow skidding
+		if (impulseLen > maxLateralImpulse) impulse *= maxLateralImpulse / impulseLen; // allow skidding
 		body->body->ApplyLinearImpulse(impulse, body->body->GetWorldCenter(), false);
 		body->body->ApplyAngularImpulse(INERTIA_DAMP * body->body->GetInertia() * -body->body->GetAngularVelocity(), false);
 
 		// apply drag
 		b2Vec2 forwardNormal = GetForwardVelocity();
 		float forwardSpeed = forwardNormal.Normalize();
-		float dragForceMag = -DRAG_FORCE * forwardSpeed;
+		float dragForceMag = -dragForce * forwardSpeed;
 		body->body->ApplyForce(dragForceMag * forwardNormal, body->body->GetWorldCenter(), true );
 	}
 
@@ -90,10 +110,14 @@ public:
 		UpdateDrive();
 	}
 
-	float maxForwardSpeed = 40.0f;
+	float maxForwardSpeed = 44.0f;
 	float maxBackwardSpeed = 8.0f;
-	float maxDriveForce = 14.0f;
+	float maxDriveForce = 16.0f;
+	float brakesForce = 8.0f;
+	float handbrakeForce = 4.0f;
 	float throttle = 0;
+	float brakes = 0;
+	bool handbrake = false;
 };
 
 // Drivable vehicle.
@@ -158,11 +182,30 @@ public:
 		float angle = joints[0]->GetJointAngle();
 		angle += b2Clamp((STEERING_ANGLE * steering) - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
 
-		// update wheels
-		for (int i = 0; i < 2; i++)
+		// switching gears
+		if (body->body->GetLinearVelocity().LengthSquared() < 8.0f) forwardGear = throttle > 0;
+
+		// throttle and brakes
+		float wheelThrottle = throttle;
+		float wheelBrakes = 0;
+
+		if ((throttle < 0 && forwardGear) || (throttle >= 0 && !forwardGear))
 		{
+			wheelThrottle = 0;
+			wheelBrakes = std::abs(throttle);
+		}
+
+		// update wheels
+		for (int i = 0; i < 4; i++)
+		{
+			wheels[i]->brakes = wheelBrakes;
+			if (i >= 2)
+			{
+				wheels[i]->throttle = wheelThrottle;
+				wheels[i]->handbrake = handbrake;
+				continue;
+			}
 			joints[i]->SetLimits(angle, angle);
-			wheels[i + 2]->throttle = throttle;
 		}
 
 		// draw body
@@ -171,13 +214,15 @@ public:
 
 	float throttle = 0;
 	float steering = 0;
+	bool handbrake = false;
+	bool forwardGear = true;
 	Texture2D texture;
 	ModuleAudio* Audio;
 	uint32 Sound;
 };
 
 // I'm sorry little one.
-// YOU WILLN OT BE FORGOTTEN
+// YOU WILL NOT BE FORGOTTEN
 /*class Vehicle : public PhysicsEntity
 {
 
@@ -271,7 +316,7 @@ bool ModuleGame::Start()
 	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 
-	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p1, ap1);
+	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p2, ap2);
 	entities.push_back(player);
 	CamUpdate();
 	background = LoadTexture("Assets/race_map.png");
@@ -370,6 +415,8 @@ update_status ModuleGame::Update()
 	else {
 		player->steering = 0.0f;
 	}
+
+	player->handbrake = IsKeyDown(KEY_LEFT_SHIFT);
 
 	for (auto const& pair : audio) {
 		if (IsKeyPressed(pair.first)) {
