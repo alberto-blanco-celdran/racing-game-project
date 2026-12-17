@@ -32,7 +32,7 @@ class Wheel : public PhysicsEntity
 {
 private:
 	const float INERTIA_DAMP = 0.01f;
-	const float DRAG_FORCE = 0.14; // how much wheels are slowed down by the floor
+	const float DRAG_FORCE = 0.32; // how much wheels are slowed down by the floor
 	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
 	const float BRAKES_DAMP = 7.0f;
 	const float HANDBRAKE_DAMP = 2.0f;
