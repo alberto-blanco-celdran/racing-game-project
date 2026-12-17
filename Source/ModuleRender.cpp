@@ -61,9 +61,6 @@ update_status ModuleRender::PostUpdate()
 	// world was rendered, end camera
 	EndMode2D();
 
-	// draw FPS counter on top of everything
-	if (App->physics->debug) DrawFPS(10, 30);
-
 	// HUD
 	// HACK: NOT ENOUGH TIME FOR A CLEANER IMPLEMENTATION -- SUE ME
 	Font font = GetFontDefault();
@@ -96,6 +93,9 @@ update_status ModuleRender::PostUpdate()
 	DrawText("NITRO: ##########", 11, 480 - 29, font, fontSize, 4, BLACK);
 	DrawText("##########", 102, 480 - 30, font, fontSize, 4, DARKGRAY);
 	DrawText(turbobar.c_str(), 10, 480 - 30, font, fontSize, 4, RED);
+
+	// draw FPS counter on top of everything
+	if (App->physics->debug) DrawFPS(10, 70);
 
 	// game has rendered -- end texture mode
 	EndTextureMode();
