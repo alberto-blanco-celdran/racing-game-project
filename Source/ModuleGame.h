@@ -19,7 +19,6 @@ protected:
 	Vehicle* player;
 	Texture2D background;
 
-
 	Texture2D p1;
 	Texture2D p2;
 	Texture2D p3;
@@ -30,7 +29,6 @@ protected:
 	Texture2D p8;
 	Texture2D p9;
 	Texture2D p10;
-
 
 	uint32 ap1;
 	uint32 ap2;
@@ -57,7 +55,6 @@ protected:
 		{ KEY_ZERO, p10 },
 	};
 
-
 	std::map<int, uint32&> audio
 	{
 		{ KEY_ONE, ap1 },
@@ -71,8 +68,6 @@ protected:
 		{ KEY_NINE, ap9 },
 		{ KEY_ZERO, ap0 },
 	};
-
-
 
 public:
 	ModuleGame(Application* app, bool start_enabled = true);
