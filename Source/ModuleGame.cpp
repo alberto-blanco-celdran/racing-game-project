@@ -137,6 +137,7 @@ protected:
 
 public:
 	float turboBoost = 0.0f;
+	uint32 aturbo;
 	float turboTimer = 0.0f;
 	float turboCDtimer = 0.0f;
 	float boost = 1.0f;
@@ -185,6 +186,7 @@ public:
 		turboTimer = 1.0f;
 		turboCDtimer = 5.0f;
 		std::cout << "Turbo activated!" << std::endl;
+		Audio->PlayFx(aturbo-1);
 	}
 
 	void Timers(float dt) {
@@ -462,9 +464,13 @@ bool ModuleGame::Start()
 	ap7 = App->audio->LoadFx("Assets/Audios/holly.wav");
 	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
-	
+	aturbo = App->audio->LoadFx("Assets/Audios/turbo.mp3");
+	aacelerar = App->audio->LoadFx("Assets/Audios/acelerar.mp3");
+
 	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
+
+	player->aturbo = aturbo;
 
 	CamUpdate();
 	App->renderer->zoom = 0.67f;

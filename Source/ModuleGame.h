@@ -40,7 +40,8 @@ protected:
 	uint32 ap8;
 	uint32 ap9;
 	uint32 ap0;
-
+	uint32 aturbo;
+	uint32 aacelerar;
 	std::map<int, Texture2D&> skins
 	{
 		{ KEY_ONE, p1 },
