@@ -466,6 +466,7 @@ bool ModuleGame::Start()
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 	aturbo = App->audio->LoadFx("Assets/Audios/turbo.mp3");
 	aacelerar = App->audio->LoadFx("Assets/Audios/acelerar.mp3");
+	abrake = App->audio->LoadFx("Assets/Audios/brake.mp3");
 
 	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
@@ -545,6 +546,7 @@ update_status ModuleGame::Update()
 	else if (IsKeyDown(KEY_DOWN))
 	{
 		player->throttle = -1.0f;
+		App->audio->PlayLoopFx(abrake, 2, 1);
 	}
 	else
 	{
