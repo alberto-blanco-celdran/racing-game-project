@@ -89,6 +89,20 @@ update_status ModuleRender::PostUpdate()
 	DrawRectangle(94, 480 - 28, 150, 15, DARKGRAY);
 	DrawRectangle(94, 480 - 28, 150 * turbo, 15, RED);
 
+	// Countdown
+	if (startCountdown > 0.0f)
+	{
+		DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Color{ 0, 0, 0, (unsigned char)(128.0f * std::min(startCountdown, 1.0f))});
+		if (startCountdown < 1.0f)
+		{
+			DrawText("¡YA!", 284, 120, font, smallFontSize * 4, 4, GREEN);
+		}
+		else if (startCountdown < 4.0f)
+		{
+			DrawText(TextFormat("%d", (int)ceil(startCountdown) - 1), 310, 120, font, smallFontSize * 4, 4, WHITE);
+		}
+	}
+
 	// draw FPS counter on top of everything
 	if (App->physics->debug) DrawFPS(10, 70);
 

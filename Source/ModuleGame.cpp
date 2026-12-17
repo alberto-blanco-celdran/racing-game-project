@@ -474,22 +474,22 @@ bool ModuleGame::Start()
 	aacelerar = App->audio->LoadFx("Assets/Audios/acelerar.mp3");
 	abrake = App->audio->LoadFx("Assets/Audios/brake.mp3");
 
-	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
-	entities.push_back(player);
+	// background
+	background = LoadTexture("Assets/Map_race.png");
+	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
+	App->renderer->zoom = 0.67f;
 
+	// player
+	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
 	player->turboFx = aturbo;
 	player->accelFx = aacelerar;
 	player->brakeFx = abrake;
-
+	entities.push_back(player);
 	CamUpdate();
-	App->renderer->zoom = 0.67f;
 
-	//Carga de las colisiones del mapa
+	// Carga de las colisiones del mapa
 	entities.push_back(new collisions(App->physics, walls_ext));
 	entities.push_back(new collisions(App->physics, wall_int));
-
-	background = LoadTexture("Assets/Map_race.png");
-	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
 
 	// lap sensor
 	LapSensor* finishLine = new LapSensor(App->physics, this, 3265, 640, 26, 256);
@@ -498,6 +498,9 @@ bool ModuleGame::Start()
 	LapSensor* checkPoint = new LapSensor(App->physics, this, 3260, 1024, 26, 256);
 	checkPoint->isCheckpoint = true;
 	entities.push_back(checkPoint);
+
+	// start countdown
+	startCountdown = 6.0f;
 
 	return true;
 }
@@ -523,11 +526,11 @@ bool ModuleGame::CleanUp()
 // Update.
 update_status ModuleGame::Update()
 {
+	float dt = GetFrameTime();
 	App->renderer->Draw(background, 0, 0);
-	std::cout << player->body->body->GetPosition().x << ", " << player->body->body->GetPosition().y << std::endl;
 
 	// Run lap timer
-	lapTime += GetFrameTime();
+	if (startCountdown <= 0.0f) lapTime += dt;
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -541,6 +544,7 @@ update_status ModuleGame::Update()
 	}
 
 	// Update HUD -- I hate this :))
+	App->renderer->startCountdown = startCountdown;
 	App->renderer->lapTime = lapTime;
 	App->renderer->bestTime = bestTime;
 	App->renderer->lastTime = lastTime;
@@ -548,6 +552,13 @@ update_status ModuleGame::Update()
 
 	// Update camera
 	CamUpdate();
+
+	// Starting countdown
+	if (startCountdown > 0.0f)
+	{
+		startCountdown -= dt;
+		if (startCountdown > 1.0f) return UPDATE_CONTINUE;
+	}
 
 	// Car input
 	if (IsKeyDown(KEY_UP))

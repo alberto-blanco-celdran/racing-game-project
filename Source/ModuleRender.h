@@ -40,4 +40,5 @@ public:
 	float bestTime = 0;
 	float lastTime = 0;
 	float turbo = 1;
+	float startCountdown = 0;
 };
