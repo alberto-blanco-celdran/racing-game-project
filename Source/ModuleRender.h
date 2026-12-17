@@ -36,8 +36,8 @@ public:
 	Rectangle targetDest = Rectangle{ 0 };
 
 	// HUD
-	float lasttime = 0;
-	float highscore = 0;
-	float curtime = 0;
+	float lapTime = 0;
+	float bestTime = 0;
+	float lastTime = 0;
 	float turbo = 1;
 };

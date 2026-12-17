@@ -459,6 +459,10 @@ update_status ModuleGame::Update()
 {
 	App->renderer->Draw(background, 0, 0);
 
+	// Update timer
+	lapTime += GetFrameTime();
+	App->renderer->lapTime = lapTime;
+
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
 	{
@@ -471,7 +475,7 @@ update_status ModuleGame::Update()
 	}
 
 	// Update HUD -- I hate this :))
-	App->renderer->turbo = player->turboTimer > 0.0 ? 1.0f - player->turboTimer / 1.0f : player->turboCDtimer / 5.0f;
+	App->renderer->turbo = player->turboTimer > 0.0 ? player->turboTimer / 1.0f : 1.0f - player->turboCDtimer / 5.0f;
 
 	// Update camera
 	CamUpdate();

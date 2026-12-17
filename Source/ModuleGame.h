@@ -17,6 +17,7 @@ class ModuleGame : public Module
 {
 protected:
 	Texture2D background;
+	Vehicle* player;
 
 	Texture2D p1;
 	Texture2D p2;
@@ -83,5 +84,8 @@ public:
 	void DestroyAllEntities();
 	
 	std::vector<PhysicsEntity*> entities;
-	Vehicle* player; // HACK: other modules need to know about the player 'cause we fucked up :))
+
+	float lapTime = 0;
+	float bestTime = 0;
+	float lastTime = 0;
 };

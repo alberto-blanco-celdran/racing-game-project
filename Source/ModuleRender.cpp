@@ -51,7 +51,6 @@ update_status ModuleRender::PreUpdate()
 // Update: debug camera
 update_status ModuleRender::Update()
 {
-	FastestTime(GetFrameTime());
 	return UPDATE_CONTINUE;
 }
 
@@ -68,31 +67,28 @@ update_status ModuleRender::PostUpdate()
 	int smallFontSize = font.baseSize;
 
 	// Time HUD
-	int lastTimeMin = lasttime / 60;
-	int lapTimeMin = curtime / 60;
-	int bestTimeMin = highscore / 60;
-	const char* lastTime = TextFormat("LAST TIME: %d:%04.1f", lastTimeMin, lasttime - lastTimeMin * 60.0f);
-	const char* lapTime = TextFormat("LAP TIME:   %d:%04.1f", lapTimeMin, curtime - lapTimeMin * 60.0f);
-	const char* bestTime = TextFormat("BEST TIME: %d:%04.1f", bestTimeMin, highscore - bestTimeMin * 60.0f);
+	int lastTimeMin = lastTime / 60;
+	int lapTimeMin = lapTime / 60;
+	int bestTimeMin = bestTime / 60;
+	const char* lastTimeStr = TextFormat("LAST TIME: %d:%04.1f", lastTimeMin, lastTime - lastTimeMin * 60.0f);
+	const char* lapTimeStr = TextFormat("LAP TIME:   %d:%04.1f", lapTimeMin, lapTime - lapTimeMin * 60.0f);
+	const char* bestTimeStr = TextFormat("BEST TIME: %d:%04.1f", bestTimeMin, bestTime - bestTimeMin * 60.0f);
 
-	DrawText(lapTime, 11, 11, font, fontSize, 4, BLACK);
-	DrawText(lapTime, 10, 10, font, fontSize, 4, WHITE);
+	DrawText(lapTimeStr, 11, 11, font, fontSize, 4, BLACK);
+	DrawText(lapTimeStr, 10, 10, font, fontSize, 4, WHITE);
 
-	DrawText(bestTime, 11, 33, font, fontSize, 4, BLACK);
-	DrawText(bestTime, 10, 32, font, fontSize, 4, GOLD);
+	DrawText(bestTimeStr, 11, 33, font, fontSize, 4, BLACK);
+	DrawText(bestTimeStr, 10, 32, font, fontSize, 4, GOLD);
 
-	DrawText(lastTime, 11, 56, font, smallFontSize, 2, BLACK);
-	DrawText(lastTime, 10, 55, font, smallFontSize, 2, RAYWHITE);
+	DrawText(lastTimeStr, 11, 56, font, smallFontSize, 2, BLACK);
+	DrawText(lastTimeStr, 10, 55, font, smallFontSize, 2, RAYWHITE);
 
 	// Turbo HUD
-	std::string turbobar = "NITRO: ";
-	for (int i = 9; i >= turbo * 10.0f; i--)
-	{
-		turbobar += "#";
-	}
-	DrawText("NITRO: ##########", 11, 480 - 29, font, fontSize, 4, BLACK);
-	DrawText("##########", 102, 480 - 30, font, fontSize, 4, DARKGRAY);
-	DrawText(turbobar.c_str(), 10, 480 - 30, font, fontSize, 4, RED);
+	DrawText("NITRO", 11, 480 - 29, font, fontSize, 4, BLACK);
+	DrawText("NITRO", 10, 480 - 30, font, fontSize, 4, RED);
+	DrawRectangle(95, 480 - 27, 150, 15, BLACK);
+	DrawRectangle(94, 480 - 28, 150, 15, DARKGRAY);
+	DrawRectangle(94, 480 - 28, 150 * turbo, 15, RED);
 
 	// draw FPS counter on top of everything
 	if (App->physics->debug) DrawFPS(10, 70);
@@ -118,13 +114,6 @@ update_status ModuleRender::PostUpdate()
 	EndDrawing();
 
 	return UPDATE_CONTINUE;
-}
-
-void ModuleRender::FastestTime(float dt) {
-
-	if (curtime >= 0.0f) curtime += dt;
-	if (curtime < highscore) highscore = curtime;
-
 }
 
 // Called before quitting
