@@ -50,6 +50,7 @@ update_status ModuleRender::PreUpdate()
 // Update: debug camera
 update_status ModuleRender::Update()
 {
+	FastestTime(GetFrameTime());
 	return UPDATE_CONTINUE;
 }
 
@@ -60,7 +61,11 @@ update_status ModuleRender::PostUpdate()
 	EndMode2D();
 
 	// draw FPS counter on top of everything
-	if (App->physics->debug) DrawFPS(10, 10);
+	if (App->physics->debug) DrawFPS(10, 30);
+
+	//Color{ 0, 0, 0, 255 } - BLACK
+	DrawText(TextFormat("Current time: %.2f", fastetTime), 10, 10, GetFontDefault(), 5, RED);
+	DrawText(TextFormat("Fastest time: %.2f", newFastestTime), 10, 20, GetFontDefault(), 5, RED);
 
 	// game has rendered -- end texture mode
 	EndTextureMode();
@@ -83,6 +88,13 @@ update_status ModuleRender::PostUpdate()
 	EndDrawing();
 
 	return UPDATE_CONTINUE;
+}
+
+void ModuleRender::FastestTime(float dt) {
+
+	if (fastetTime >= 0.0f) fastetTime += dt;
+	if (fastetTime < newFastestTime) newFastestTime = fastetTime;
+
 }
 
 // Called before quitting

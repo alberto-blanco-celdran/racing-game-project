@@ -15,6 +15,9 @@ protected:
 	Vector2 targetPos = Vector2{ 0 };
 
 public:
+	void FastestTime(float dt);
+	float fastetTime = 0.00f;
+	float newFastestTime = 10.00f;
 	ModuleRender(Application* app, bool start_enabled = true);
 	~ModuleRender();
 
