@@ -35,7 +35,7 @@ private:
 	const float DRAG_FORCE = 0.32; // how much wheels are slowed down by the floor
 	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
 	const float BRAKES_DAMP = 6.0f;
-	const float HANDBRAKE_DAMP = 1.33f;
+	const float HANDBRAKE_DAMP = 1.0f;
 
 public:
 	float boost = 1.0f;
@@ -118,7 +118,7 @@ public:
 	float maxBackwardSpeed = 8.0f;
 	float maxDriveForce = 16.0f;
 	float brakesForce = 6.0f;
-	float handbrakeForce = 3.0f;
+	float handbrakeForce = 2.0f;
 	float throttle = 0;
 	float brakes = 0;
 	bool handbrake = false;
