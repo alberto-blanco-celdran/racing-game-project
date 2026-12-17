@@ -343,7 +343,7 @@ public:
 	}
 	void Update() override {}
 
-	bool started = false;
+	bool isCheckpoint = false;
 };
 
 class collisions : public PhysicsEntity {
@@ -492,8 +492,12 @@ bool ModuleGame::Start()
 	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
 
 	// lap sensor
-	LapSensor* lapSensor = new LapSensor(App->physics, this, 3265, 640, 26, 256);
-	entities.push_back(lapSensor);
+	LapSensor* finishLine = new LapSensor(App->physics, this, 3265, 640, 26, 256);
+	entities.push_back(finishLine);
+
+	LapSensor* checkPoint = new LapSensor(App->physics, this, 3260, 1024, 26, 256);
+	checkPoint->isCheckpoint = true;
+	entities.push_back(checkPoint);
 
 	return true;
 }
@@ -617,13 +621,15 @@ void ModuleGame::OnCollision(PhysBody* bodyA, PhysBody* bodyB)
 {
 	if (LapSensor* lapSensor = dynamic_cast<LapSensor*>(bodyB->owner))
 	{
-		if (!lapSensor->started)
+		if (lapSensor->isCheckpoint)
 		{
-			lapSensor->started = true;
+			canDoLap = true;
 			return;
 		}
+		if (!canDoLap) return;
 		if (bestTime <= 0 || lapTime < bestTime) bestTime = lapTime;
 		lastTime = lapTime;
 		lapTime = 0.0f;
+		canDoLap = false;
 	}
 }

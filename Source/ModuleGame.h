@@ -90,4 +90,5 @@ public:
 	float lapTime = 0;
 	float bestTime = 0;
 	float lastTime = 0;
+	bool canDoLap = false;
 };
