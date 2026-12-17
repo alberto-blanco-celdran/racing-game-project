@@ -43,7 +43,8 @@ protected:
 	uint32 ap9;
 	uint32 ap0;
 
-	std::map<int, Texture2D&> skins {
+	std::map<int, Texture2D&> skins
+	{
 		{ KEY_ONE, p1 },
 		{ KEY_TWO, p2 },
 		{ KEY_THREE, p3 },
@@ -57,7 +58,8 @@ protected:
 	};
 
 
-	std::map<int, uint32&> audio{
+	std::map<int, uint32&> audio
+	{
 		{ KEY_ONE, ap1 },
 		{ KEY_TWO, ap2 },
 		{ KEY_THREE, ap3 },

@@ -37,7 +37,7 @@ bool ModulePhysics::Start()
 
 update_status ModulePhysics::PreUpdate()
 {
-	world->Step(1.0f / 60.0f, 8, 3); // TODO: MAKE THIS FRAME RATE INDEPENDENT!!
+	world->Step(GetFrameTime(), 8, 3);
 
 	return UPDATE_CONTINUE;
 }
@@ -53,9 +53,7 @@ update_status ModulePhysics::PostUpdate()
 		{
 			world->DestroyJoint(mouse_joint);
 			mouse_joint = NULL;
-		}	
-		world->SetGravity(b2Vec2(GRAVITY_X, -GRAVITY_Y));
-		SetTargetFPS(60.00f);
+		}
 
 		return UPDATE_CONTINUE;
 	}

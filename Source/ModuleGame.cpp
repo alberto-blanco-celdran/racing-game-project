@@ -34,7 +34,7 @@ private:
 	const float INERTIA_DAMP = 0.01f;
 	const float DRAG_FORCE = 0.32; // how much wheels are slowed down by the floor
 	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
-	const float BRAKES_DAMP = 7.0f;
+	const float BRAKES_DAMP = 6.0f;
 	const float HANDBRAKE_DAMP = 1.33f;
 
 public:
@@ -114,10 +114,10 @@ public:
 		UpdateDrive();
 	}
 
-	float maxForwardSpeed = 50.0f;
+	float maxForwardSpeed = 60.0f;
 	float maxBackwardSpeed = 8.0f;
-	float maxDriveForce = 16.0f;
-	float brakesForce = 7.0f;
+	float maxDriveForce = 20.0f;
+	float brakesForce = 6.0f;
 	float handbrakeForce = 3.0f;
 	float throttle = 0;
 	float brakes = 0;
@@ -210,7 +210,7 @@ public:
 		Timers(GetFrameTime());
 
 		// steering
-		float turnRate = STEERING_SPEED / 60.0f; // TODO: MAKE THIS FRAMERATE INDEPENDENT!!!
+		float turnRate = STEERING_SPEED * GetFrameTime();
 		float angle = joints[0]->GetJointAngle();
 		angle += b2Clamp((STEERING_ANGLE * steering) - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
 
@@ -474,7 +474,8 @@ update_status ModuleGame::Update()
 	{
 		player->throttle = -1.0f;
 	}
-	else {
+	else
+	{
 		player->throttle = 0.0f;
 	}
 
@@ -486,22 +487,20 @@ update_status ModuleGame::Update()
 	{
 		player->steering = 1.0f;
 	}
-	else {
+	else
+	{
 		player->steering = 0.0f;
 	}
 
 	player->handbrake = IsKeyDown(KEY_LEFT_SHIFT);
 	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE)) player->Turbo();
 
-	for (auto const& pair : audio) {
-		if (IsKeyPressed(pair.first)) {
-			App->audio->PlayFx(pair.second-1);
-		}
-	}
-
-	for (auto const& pair : skins) {
-		if (IsKeyPressed(pair.first)) {
+	for (auto const& pair : skins)
+	{
+		if (IsKeyPressed(pair.first))
+		{
 			player->texture = pair.second;
+			App->audio->PlayFx(audio.at(pair.first) - 1);
 		}
 	}
 
