@@ -151,7 +151,7 @@ update_status ModulePhysics::PostUpdate()
 		}
 	}
 
-	// TODO 2: If a body was selected, create a mouse joint
+	// If a body was selected, create a mouse joint
 	// using mouse_joint class property
 	if (body_clicked != NULL)
 	{
@@ -166,7 +166,7 @@ update_status ModulePhysics::PostUpdate()
 		body_clicked->SetAwake(true);
 	}
 
-	// TODO 3: If the player keeps pressing the mouse button, update
+	// If the player keeps pressing the mouse button, update
 	// target position and draw a red line between both anchor points
 	if (mouse_joint != NULL && IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 	{
@@ -177,7 +177,7 @@ update_status ModulePhysics::PostUpdate()
 		DrawLine(METERS_TO_PIXELS(anchor_a.x), METERS_TO_PIXELS(anchor_a.y), METERS_TO_PIXELS(anchor_b.x), METERS_TO_PIXELS(anchor_b.y), RED);
 	}
 
-	// TODO 4: If the player releases the mouse button, destroy the joint
+	// If the player releases the mouse button, destroy the joint
 	if (mouse_joint != NULL && IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
 	{
 		world->DestroyJoint(mouse_joint);
