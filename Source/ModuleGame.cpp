@@ -417,7 +417,7 @@ bool ModuleGame::Start()
 	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 
-	// BUG: I don't know why. I don't want to know why. I shouldn't wonder why. But for some reason the fucking starting position
+	// BUG: I don't know why. I don't want to know why. I shouldn't have to wonder why. But for some reason the fucking starting position
 	// of the player changes depending on the camera zoom.
 	player = new Vehicle(this, App->physics, App->audio, 2224, 488, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
