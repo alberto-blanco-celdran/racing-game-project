@@ -495,7 +495,7 @@ bool ModuleGame::Start()
 	LapSensor* finishLine = new LapSensor(App->physics, this, 3265, 640, 26, 256);
 	entities.push_back(finishLine);
 
-	LapSensor* checkPoint = new LapSensor(App->physics, this, 3260, 1024, 26, 256);
+	LapSensor* checkPoint = new LapSensor(App->physics, this, 3260, 1280, 26, 256);
 	checkPoint->isCheckpoint = true;
 	entities.push_back(checkPoint);
 
