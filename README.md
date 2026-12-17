@@ -6,10 +6,12 @@ El cotxe es pot moure amb les fletxes del teclat.
 
 |Fletxa|Moviment|
 |:---|:---:|
-|⬆|Accelerar|
-|⬇|Marxa enrere i frenar|
-|⮕|Dreta|
-|⬅|Esquerra|
+|FLETXA AMUNT|Accelerar|
+|FLETXA AVALL|Marxa enrere i frenar|
+|FLETXA DRETA|Dreta|
+|FLETXA ESQUERRA|Esquerra|
+|BARRA ESPACIADORA|Nitro|
+|SHIFT ESQUERRA|Fre de mà|
 
 ## Extra Action
 ### Special Mechanic
