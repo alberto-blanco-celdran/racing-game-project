@@ -2,10 +2,12 @@
 #include "Application.h"
 #include "ModuleRender.h"
 #include "ModulePhysics.h"
+#include "ModuleWindow.h"
 
 #include "p2Point.h"
 
 #include <math.h>
+#include <iostream> // DEBUG
 
 ModulePhysics::ModulePhysics(Application* app, bool start_enabled) : Module(app, start_enabled)
 {
@@ -61,8 +63,9 @@ update_status ModulePhysics::PostUpdate()
 	const auto& camera = App->renderer->camera;
 	const float zoom = App->renderer->zoom;
 	Vector2 rawMousePos = App->renderer->GetMousePosition();
-	b2Vec2 mouse_position(PIXEL_TO_METERS(rawMousePos.x - camera.x) / zoom, PIXEL_TO_METERS(rawMousePos.y - camera.y) / zoom);
+	b2Vec2 mouse_position = { PIXEL_TO_METERS(camera.x + rawMousePos.x - App->window->GetWidth() / 2.0f), PIXEL_TO_METERS(camera.y + rawMousePos.y - App->window->GetHeight() / 2.0f)};
 	b2Body* body_clicked = NULL;
+	std::cout << mouse_position.x << ", " << mouse_position.y << std::endl;
 
 	// Bonus code: this will iterate all objects in the world and draw the circles
 	for (b2Body* b = world->GetBodyList(); b; b = b->GetNext())

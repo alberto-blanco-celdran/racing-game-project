@@ -27,7 +27,7 @@ public:
 	bool PlayFx(unsigned int fx, float volume = 1.0f, float pitch = 1.0f);
 
 	// Looping sound (engine, skid): call it every frame, it restarts the sound when it ends and updates volume and pitch
-	void PlayLoopFx(unsigned int fx, float volume, float pitch);
+	void PlayLoopFx(unsigned int fx, float volume = 1.0f, float pitch = 1.0f);
 	void StopFx(unsigned int fx);
 
 	void SetMusicVolume(float volume);

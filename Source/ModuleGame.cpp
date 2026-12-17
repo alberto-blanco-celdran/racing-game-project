@@ -137,10 +137,12 @@ protected:
 
 public:
 	float turboBoost = 0.0f;
-	uint32 aturbo;
 	float turboTimer = 0.0f;
 	float turboCDtimer = 0.0f;
 	float boost = 1.0f;
+	uint32 turboFx;
+	uint32 accelFx;
+	uint32 brakeFx;
 
 	Vehicle(ModuleGame* game, ModulePhysics* physics, ModuleAudio* audio, int x, int y, float angle, Texture2D& _texture, uint _sound)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
@@ -186,7 +188,7 @@ public:
 		turboTimer = 1.0f;
 		turboCDtimer = 5.0f;
 		std::cout << "Turbo activated!" << std::endl;
-		Audio->PlayFx(aturbo);
+		Audio->PlayFx(turboFx);
 	}
 
 	void Timers(float dt) {
@@ -233,6 +235,10 @@ public:
 			wheelThrottle = 0;
 			wheelBrakes = std::abs(throttle);
 		}
+
+		// sound effects
+		if (std::abs(wheelThrottle) > 0) Audio->PlayLoopFx(accelFx);
+		if (std::abs(wheelBrakes) > 0 || handbrake) Audio->PlayLoopFx(brakeFx);
 
 		// update wheels
 		for (int i = 0; i < 4; i++)
@@ -471,7 +477,9 @@ bool ModuleGame::Start()
 	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
 
-	player->aturbo = aturbo;
+	player->turboFx = aturbo;
+	player->accelFx = aacelerar;
+	player->brakeFx = abrake;
 
 	CamUpdate();
 	App->renderer->zoom = 0.67f;
@@ -505,7 +513,6 @@ bool ModuleGame::CleanUp()
 	UnloadTexture(p8);
 	UnloadTexture(p9);
 	UnloadTexture(p10);
-
 	return true;
 }
 
@@ -513,6 +520,7 @@ bool ModuleGame::CleanUp()
 update_status ModuleGame::Update()
 {
 	App->renderer->Draw(background, 0, 0);
+	std::cout << player->body->body->GetPosition().x << ", " << player->body->body->GetPosition().y << std::endl;
 
 	// Run lap timer
 	lapTime += GetFrameTime();
@@ -541,12 +549,10 @@ update_status ModuleGame::Update()
 	if (IsKeyDown(KEY_UP))
 	{
 		player->throttle = 1.0f;
-		App->audio->PlayLoopFx(aacelerar, 2, 1);
 	}
 	else if (IsKeyDown(KEY_DOWN))
 	{
 		player->throttle = -1.0f;
-		App->audio->PlayLoopFx(abrake, 2, 1);
 	}
 	else
 	{
