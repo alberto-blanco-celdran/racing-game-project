@@ -114,9 +114,9 @@ public:
 		UpdateDrive();
 	}
 
-	float maxForwardSpeed = 60.0f;
+	float maxForwardSpeed = 48.0f;
 	float maxBackwardSpeed = 8.0f;
-	float maxDriveForce = 20.0f;
+	float maxDriveForce = 16.0f;
 	float brakesForce = 6.0f;
 	float handbrakeForce = 3.0f;
 	float throttle = 0;
@@ -176,23 +176,21 @@ public:
 
 	void Turbo() {
 		if (turboCDtimer > 0.0f) return;
-		turboTimer = 4.0f;
-		turboCDtimer = 10.0f;
-		LOG("Turbo activated!");
-
+		turboTimer = 1.0f;
+		turboCDtimer = 5.0f;
+		std::cout << "Turbo activated!" << std::endl;
 	}
 
 	void Timers(float dt) {
-
-		if (turboTimer > 0.0f) turboTimer -= dt;
-
-		if (turboCDtimer > 0.0f) turboCDtimer -= dt;
-
-		if (turboTimer > 0.0) {
-			boost = 1.5f;
+		if (turboTimer > 0.0f)
+		{
+			turboTimer -= dt;
 		}
-		else boost = 1.0f;
-
+		else
+		{
+			if (turboCDtimer > 0.0f) turboCDtimer -= dt;
+		}
+		boost = turboTimer > 0.0 ? 2.0f : 1.0f;
 	}
 
 	void Draw()
@@ -462,6 +460,9 @@ update_status ModuleGame::Update()
 		entity->Update();
 	}
 
+	// Update HUD -- I hate this :))
+	App->renderer->turbo = player->turboTimer > 0.0 ? 1.0f - player->turboTimer / 1.0f : player->turboCDtimer / 5.0f;
+
 	// Update camera
 	CamUpdate();
 
@@ -493,6 +494,7 @@ update_status ModuleGame::Update()
 	}
 
 	player->handbrake = IsKeyDown(KEY_LEFT_SHIFT);
+
 	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE)) player->Turbo();
 
 	for (auto const& pair : skins)

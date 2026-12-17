@@ -4,6 +4,7 @@
 #include "ModuleRender.h"
 #include "ModulePhysics.h"
 #include <math.h>
+#include <string>
 
 ModuleRender::ModuleRender(Application* app, bool start_enabled) : Module(app, start_enabled)
 {
@@ -63,9 +64,38 @@ update_status ModuleRender::PostUpdate()
 	// draw FPS counter on top of everything
 	if (App->physics->debug) DrawFPS(10, 30);
 
-	//Color{ 0, 0, 0, 255 } - BLACK
-	DrawText(TextFormat("Current time: %.2f", fastetTime), 10, 10, GetFontDefault(), 5, RED);
-	DrawText(TextFormat("Fastest time: %.2f", newFastestTime), 10, 20, GetFontDefault(), 5, RED);
+	// HUD
+	// HACK: NOT ENOUGH TIME FOR A CLEANER IMPLEMENTATION -- SUE ME
+	Font font = GetFontDefault();
+	int fontSize = font.baseSize * 2;
+	int smallFontSize = font.baseSize;
+
+	// Time HUD
+	int lastTimeMin = lasttime / 60;
+	int lapTimeMin = curtime / 60;
+	int bestTimeMin = highscore / 60;
+	const char* lastTime = TextFormat("LAST TIME: %d:%04.1f", lastTimeMin, lasttime - lastTimeMin * 60);
+	const char* lapTime = TextFormat("LAP TIME:   %d:%04.1f", lapTimeMin, curtime - lapTimeMin * 60);
+	const char* bestTime = TextFormat("BEST TIME: %d:%04.1f", bestTimeMin, highscore - bestTimeMin * 60);
+
+	DrawText(lapTime, 11, 11, font, fontSize, 4, BLACK);
+	DrawText(lapTime, 10, 10, font, fontSize, 4, WHITE);
+
+	DrawText(bestTime, 11, 33, font, fontSize, 4, BLACK);
+	DrawText(bestTime, 10, 32, font, fontSize, 4, GOLD);
+
+	DrawText(lastTime, 11, 56, font, smallFontSize, 2, BLACK);
+	DrawText(lastTime, 10, 55, font, smallFontSize, 2, RAYWHITE);
+
+	// Turbo HUD
+	std::string turbobar = "NOS: ";
+	for (int i = 9; i >= turbo * 10.0f; i--)
+	{
+		turbobar += "#";
+	}
+	DrawText("NOS: ##########", 11, 480 - 29, font, fontSize, 4, BLACK);
+	DrawText("##########", 74, 480 - 30, font, fontSize, 4, DARKGRAY); // 108
+	DrawText(turbobar.c_str(), 10, 480 - 30, font, fontSize, 4, RED);
 
 	// game has rendered -- end texture mode
 	EndTextureMode();
@@ -92,8 +122,8 @@ update_status ModuleRender::PostUpdate()
 
 void ModuleRender::FastestTime(float dt) {
 
-	if (fastetTime >= 0.0f) fastetTime += dt;
-	if (fastetTime < newFastestTime) newFastestTime = fastetTime;
+	if (curtime >= 0.0f) curtime += dt;
+	if (curtime < highscore) highscore = curtime;
 
 }
 
@@ -131,13 +161,13 @@ bool ModuleRender::Draw(Texture2D texture, int x, int y, const Rectangle* sectio
 	return ret;
 }
 
-bool ModuleRender::DrawText(const char * text, int x, int y, Font font, int spacing, Color tint) const
+bool ModuleRender::DrawText(const char * text, int x, int y, Font font, int fontSize, int spacing, Color tint) const
 {
     bool ret = true;
 
     Vector2 position = { (float)x, (float)y };
 
-    DrawTextEx(font, text, position, (float)font.baseSize, (float)spacing, tint);
+    DrawTextEx(font, text, position, (float)fontSize, (float)spacing, tint);
 
     return ret;
 }

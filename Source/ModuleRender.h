@@ -16,8 +16,6 @@ protected:
 
 public:
 	void FastestTime(float dt);
-	float fastetTime = 0.00f;
-	float newFastestTime = 10.00f;
 	ModuleRender(Application* app, bool start_enabled = true);
 	~ModuleRender();
 
@@ -29,11 +27,17 @@ public:
 
     void SetBackgroundColor(Color color);
 	bool Draw(Texture2D texture, int x, int y, const Rectangle* section = NULL, double angle = 0, int pivot_x = 0, int pivot_y = 0) const;
-    bool DrawText(const char* text, int x, int y, Font font, int spacing, Color tint) const;
+    bool DrawText(const char* text, int x, int y, Font font, int fontSize, int spacing, Color tint) const;
 	Vector2 GetMousePosition();
 
     Rectangle camera;
 	float zoom = 1.0f;
 	short scale;
 	Rectangle targetDest = Rectangle{ 0 };
+
+	// HUD
+	float lasttime = 0;
+	float highscore = 0;
+	float curtime = 0;
+	float turbo = 1;
 };
