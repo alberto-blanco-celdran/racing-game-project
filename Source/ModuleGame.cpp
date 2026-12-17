@@ -141,14 +141,15 @@ public:
 	float turboCDtimer = 0.0f;
 	float boost = 1.0f;
 
-	Vehicle(ModuleGame* game, ModulePhysics* physics, ModuleAudio* audio, int x, int y, Texture2D& _texture, uint _sound)
+	Vehicle(ModuleGame* game, ModulePhysics* physics, ModuleAudio* audio, int x, int y, float angle, Texture2D& _texture, uint _sound)
 		: PhysicsEntity(physics->CreateRectangle(x, y, 16, 32))
 		, Audio(audio), texture(_texture), Sound(_sound)
 	{
-		game->entities.push_back(CreateWheel(physics, -10, -20));
-		game->entities.push_back(CreateWheel(physics, 10, -20));
-		game->entities.push_back(CreateWheel(physics, -10, 20));
-		game->entities.push_back(CreateWheel(physics, 10, 20));
+		body->body->SetTransform(body->body->GetPosition(), angle); // HACK: tried using the default angle parameter when creating the body -- didn't work, so we're doing it Max Power style :)
+		game->entities.push_back(CreateWheel(physics, -10, -20, angle));
+		game->entities.push_back(CreateWheel(physics, 10, -20, angle));
+		game->entities.push_back(CreateWheel(physics, -10, 20, angle));
+		game->entities.push_back(CreateWheel(physics, 10, 20, angle));
 	}
 
 	~Vehicle()
@@ -156,7 +157,7 @@ public:
 		for (const auto& wheel : wheels) wheel->markedForDeletion = true;
 	}
 
-	Wheel* CreateWheel(ModulePhysics* physics, int x, int y)
+	Wheel* CreateWheel(ModulePhysics* physics, int x, int y, float angle)
 	{
 		b2RevoluteJointDef jointDef;
 		jointDef.bodyA = body->body;
@@ -165,11 +166,15 @@ public:
 		jointDef.upperAngle = 0;
 		jointDef.localAnchorB.SetZero(); // anchor is on the center of the wheel
 
+		b2Vec2 position = body->body->GetPosition();
 		Wheel* wheel = new Wheel(physics);
+		wheel->body->body->SetTransform(body->body->GetPosition(), angle); // HACK: my ignorance of Box2D has forced my hand
+		wheels.push_back(wheel);
+
 		jointDef.bodyB = wheel->body->body;
 		jointDef.localAnchorA.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
-		joints.push_back((b2RevoluteJoint*)physics->CreateJoint(jointDef));
-		wheels.push_back(wheel);
+		b2RevoluteJoint* joint = (b2RevoluteJoint*)physics->CreateJoint(jointDef);
+		joints.push_back(joint);
 
 		return wheel;
 	}
@@ -210,7 +215,9 @@ public:
 		// steering
 		float turnRate = STEERING_SPEED * GetFrameTime();
 		float angle = joints[0]->GetJointAngle();
-		angle += b2Clamp((STEERING_ANGLE * steering) - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
+		float desiredAngle = STEERING_ANGLE * steering;
+		angle += b2Clamp(desiredAngle - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
+		std::cout << angle << " " << desiredAngle << " " << turnRate << std::endl;
 
 		// switching gears
 		if (body->body->GetLinearVelocity().LengthSquared() < 8.0f) forwardGear = throttle > 0;
@@ -410,9 +417,13 @@ bool ModuleGame::Start()
 	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 
-	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p2, ap2);
+	// BUG: I don't know why. I don't want to know why. I shouldn't wonder why. But for some reason the fucking starting position
+	// of the player changes depending on the camera zoom.
+	player = new Vehicle(this, App->physics, App->audio, 2224, 488, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
+
 	CamUpdate();
+	App->renderer->zoom = 0.67f;
 
 	//Carga de las colisiones del mapa
 	//entities.push_back(new collisions(App->physics, walls_ext));
@@ -420,7 +431,6 @@ bool ModuleGame::Start()
 
 	background = LoadTexture("Assets/Map_race.png");
 	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
-	App->renderer->zoom = 0.75f;
 
 	return true;
 }

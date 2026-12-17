@@ -71,9 +71,9 @@ update_status ModuleRender::PostUpdate()
 	int lastTimeMin = lasttime / 60;
 	int lapTimeMin = curtime / 60;
 	int bestTimeMin = highscore / 60;
-	const char* lastTime = TextFormat("LAST TIME: %d:%04.1f", lastTimeMin, lasttime - lastTimeMin * 60);
-	const char* lapTime = TextFormat("LAP TIME:   %d:%04.1f", lapTimeMin, curtime - lapTimeMin * 60);
-	const char* bestTime = TextFormat("BEST TIME: %d:%04.1f", bestTimeMin, highscore - bestTimeMin * 60);
+	const char* lastTime = TextFormat("LAST TIME: %d:%04.1f", lastTimeMin, lasttime - lastTimeMin * 60.0f);
+	const char* lapTime = TextFormat("LAP TIME:   %d:%04.1f", lapTimeMin, curtime - lapTimeMin * 60.0f);
+	const char* bestTime = TextFormat("BEST TIME: %d:%04.1f", bestTimeMin, highscore - bestTimeMin * 60.0f);
 
 	DrawText(lapTime, 11, 11, font, fontSize, 4, BLACK);
 	DrawText(lapTime, 10, 10, font, fontSize, 4, WHITE);
