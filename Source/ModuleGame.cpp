@@ -317,6 +317,68 @@ public:
 
 };*/
 
+class collisions : public PhysicsEntity {
+public:
+	template <int N>
+	collisions(ModulePhysics* physics, const int(&points)[N], bool loop = true)
+		: PhysicsEntity(loop ? physics->CreateChain(0, 0, points, N) : physics->CreateOpenChain(0, 0, points, N))
+	{
+	}
+
+	//Las paredes estan dibujadas en Map_race.png
+	void Update() override {}
+};
+
+static const int walls_ext[] = {
+	1174, 393,
+	7115, 395,
+	7239, 401,
+	7354, 466,
+	7404, 555,
+	7408, 692,
+	7419, 1524,
+	7028, 2302,
+	7413, 3070,
+	7417, 4730,
+	7394, 4824,
+	7298, 4857,
+	5102, 4858,
+	5040, 4827,
+	5003, 4777,
+	5000, 4735,
+	5007, 3592,
+	4498, 2564,
+	4490, 2169,
+	4227, 2168,
+	4099, 2143,
+	4009, 2049,
+	3984, 1984,
+	3978, 1920,
+	3976, 1525,
+	3188, 1529,
+	3704, 2561,
+	3700, 3969,
+	3682, 4077,
+	3634, 4146,
+	3537, 4203,
+	3450, 4216,
+	2434, 4729,
+	392, 4724,
+	309, 4711,
+	265, 4625,
+	267, 3456,
+	647, 2688,
+	269, 1920,
+	907, 641,
+	926, 518,
+	966, 458,
+	1033, 420
+};
+
+static const int wall_int[] = {
+	67, 67, //No le hagais caso, es para que no pete el programa
+};
+
 ModuleGame::ModuleGame(Application* app, bool start_enabled) 
 	: Module(app, start_enabled)
 {
@@ -349,9 +411,15 @@ bool ModuleGame::Start()
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 
 	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p2, ap2);
+	//Carga de las colisiones del mapa
+	//entities.push_back(new collisions(App->physics, walls_ext));
+	//entities.push_back(new collisions(App->physics, wall_int));
+	
 	entities.push_back(player);
 	CamUpdate();
-	background = LoadTexture("Assets/race_map.png");
+
+	//Maldito seas, tienes algo en contra de mi mapa ;-;
+	background = LoadTexture("Assets/Map_race.png");
 	App->renderer->SetBackgroundColor({ 140, 150, 0, 255 });
 
 	return true;
