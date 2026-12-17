@@ -150,6 +150,7 @@ public:
 		game->entities.push_back(CreateWheel(physics, 10, -20, angle));
 		game->entities.push_back(CreateWheel(physics, -10, 20, angle));
 		game->entities.push_back(CreateWheel(physics, 10, 20, angle));
+		body->listener = game;
 	}
 
 	~Vehicle()
@@ -217,7 +218,6 @@ public:
 		float angle = joints[0]->GetJointAngle();
 		float desiredAngle = STEERING_ANGLE * steering;
 		angle += b2Clamp(desiredAngle - angle, -turnRate, turnRate); // calculate how much do the wheels rotate on this frame
-		std::cout << angle << " " << desiredAngle << " " << turnRate << std::endl;
 
 		// switching gears
 		if (body->body->GetLinearVelocity().LengthSquared() < 8.0f) forwardGear = throttle > 0;
@@ -323,6 +323,20 @@ public:
 	Texture2D texture;
 
 };*/
+
+// Lap detector
+class LapSensor : public PhysicsEntity
+{
+public:
+	LapSensor(ModulePhysics* physics, Module* listener, int x, int y, int hw, int hh)
+		: PhysicsEntity(physics->CreateRectangleSensor(x, y, hw, hh))
+	{
+		body->listener = listener;
+	}
+	void Update() override {}
+
+	bool started = false;
+};
 
 class collisions : public PhysicsEntity {
 public:
@@ -432,6 +446,10 @@ bool ModuleGame::Start()
 	background = LoadTexture("Assets/Map_race.png");
 	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
 
+	// lap sensor
+	LapSensor* lapSensor = new LapSensor(App->physics, this, 2120, 480, 20, 260);
+	entities.push_back(lapSensor);
+
 	return true;
 }
 
@@ -459,9 +477,8 @@ update_status ModuleGame::Update()
 {
 	App->renderer->Draw(background, 0, 0);
 
-	// Update timer
+	// Run lap timer
 	lapTime += GetFrameTime();
-	App->renderer->lapTime = lapTime;
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -475,6 +492,9 @@ update_status ModuleGame::Update()
 	}
 
 	// Update HUD -- I hate this :))
+	App->renderer->lapTime = lapTime;
+	App->renderer->bestTime = bestTime;
+	App->renderer->lastTime = lastTime;
 	App->renderer->turbo = player->turboTimer > 0.0 ? player->turboTimer / 1.0f : 1.0f - player->turboCDtimer / 5.0f;
 
 	// Update camera
@@ -557,4 +577,19 @@ void ModuleGame::DestroyAllEntities()
 		delete entity;
 	}
 	entities.clear();
+}
+
+void ModuleGame::OnCollision(PhysBody* bodyA, PhysBody* bodyB)
+{
+	if (LapSensor* lapSensor = dynamic_cast<LapSensor*>(bodyB->owner))
+	{
+		if (!lapSensor->started)
+		{
+			lapSensor->started = true;
+			return;
+		}
+		if (bestTime <= 0 || lapTime < bestTime) bestTime = lapTime;
+		lastTime = lapTime;
+		lapTime = 0.0f;
+	}
 }
