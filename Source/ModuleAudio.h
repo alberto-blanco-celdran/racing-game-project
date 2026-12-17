@@ -13,6 +13,7 @@ public:
 	~ModuleAudio();
 
 	bool Init();
+	update_status Update();
 	bool CleanUp();
 
 	// Play a music file
@@ -22,10 +23,20 @@ public:
 	unsigned int LoadFx(const char* path);
 
 	// Play a previously loaded sound
-	bool PlayFx(unsigned int fx, int repeat = 0);
+	// fx = id returned by LoadFx (0 means "not loaded", it is ignored)
+	bool PlayFx(unsigned int fx, float volume = 1.0f, float pitch = 1.0f);
+
+	// Looping sound (engine, skid): call it every frame, it restarts the sound when it ends and updates volume and pitch
+	void PlayLoopFx(unsigned int fx, float volume, float pitch);
+	void StopFx(unsigned int fx);
+
+	void SetMusicVolume(float volume);
+	void ToggleMusic();
+	bool IsMusicPlaying() const;
 
 private:
 
+	bool music_enabled;
 	Music music;
 	Sound fx[MAX_SOUNDS];
     unsigned int fx_count;

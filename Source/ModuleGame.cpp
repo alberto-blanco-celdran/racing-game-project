@@ -186,7 +186,7 @@ public:
 		turboTimer = 1.0f;
 		turboCDtimer = 5.0f;
 		std::cout << "Turbo activated!" << std::endl;
-		Audio->PlayFx(aturbo-1);
+		Audio->PlayFx(aturbo);
 	}
 
 	void Timers(float dt) {
@@ -540,6 +540,7 @@ update_status ModuleGame::Update()
 	if (IsKeyDown(KEY_UP))
 	{
 		player->throttle = 1.0f;
+		App->audio->PlayLoopFx(aacelerar, 2, 1);
 	}
 	else if (IsKeyDown(KEY_DOWN))
 	{
@@ -572,7 +573,7 @@ update_status ModuleGame::Update()
 		if (IsKeyPressed(pair.first))
 		{
 			player->texture = pair.second;
-			App->audio->PlayFx(audio.at(pair.first) - 1);
+			App->audio->PlayFx(audio.at(pair.first));
 		}
 	}
 

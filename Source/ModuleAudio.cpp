@@ -9,6 +9,7 @@
 ModuleAudio::ModuleAudio(Application* app, bool start_enabled) : Module(app, start_enabled)
 {
 	fx_count = 0;
+	music_enabled = true;
 	music = Music{ 0 };
 }
 
@@ -25,8 +26,20 @@ bool ModuleAudio::Init()
     LOG("Loading raylib audio system");
 
     InitAudioDevice();
+	
+	// ------Adding sick tunes :]
+	/*PlayMusic("Assets/Audio/Smashing-Windshields.wav");*/
 
 	return ret;
+}
+
+// Raylib music streams must be fed every frame
+update_status ModuleAudio::Update()
+{
+	if (music_enabled && IsMusicReady(music))
+		UpdateMusicStream(music);
+
+	return UPDATE_CONTINUE;
 }
 
 // Called before quitting
@@ -62,7 +75,8 @@ bool ModuleAudio::PlayMusic(const char* path, float fade_time)
 	
     StopMusicStream(music);
     music = LoadMusicStream(path);
-    
+    music.looping = true;
+
     PlayMusicStream(music);
 
 	LOG("Successfully playing %s", path);
@@ -93,8 +107,8 @@ unsigned int ModuleAudio::LoadFx(const char* path)
 	return ret;
 }
 
-// Play WAV
-bool ModuleAudio::PlayFx(unsigned int id, int repeat)
+// Play WAV (ids start at 1, 0 is the "not loaded" id)
+bool ModuleAudio::PlayFx(unsigned int id, float volume, float pitch)
 {
 	if (IsEnabled() == false)
 	{
@@ -103,7 +117,57 @@ bool ModuleAudio::PlayFx(unsigned int id, int repeat)
 
 	bool ret = false;
 
-	if(id < fx_count) PlaySound(fx[id]);
+	if (id > 0 && id <= fx_count)
+	{
+		SetSoundVolume(fx[id - 1], volume);
+		SetSoundPitch(fx[id - 1], pitch);
+		PlaySound(fx[id - 1]);
+		ret = true;
+	}
 
 	return ret;
+}
+
+void ModuleAudio::PlayLoopFx(unsigned int id, float volume, float pitch)
+{
+	if (IsEnabled() == false || id == 0 || id > fx_count)
+		return;
+
+	Sound& sound = fx[id - 1];
+
+	SetSoundVolume(sound, volume);
+	SetSoundPitch(sound, pitch);
+
+	if (!IsSoundPlaying(sound))
+		PlaySound(sound);
+}
+
+void ModuleAudio::StopFx(unsigned int id)
+{
+	if (id > 0 && id <= fx_count)
+		StopSound(fx[id - 1]);
+}
+
+void ModuleAudio::SetMusicVolume(float volume)
+{
+	if (IsMusicReady(music))
+		::SetMusicVolume(music, volume);
+}
+
+void ModuleAudio::ToggleMusic()
+{
+	music_enabled = !music_enabled;
+
+	if (IsMusicReady(music))
+	{
+		if (music_enabled)
+			ResumeMusicStream(music);
+		else
+			PauseMusicStream(music);
+	}
+}
+
+bool ModuleAudio::IsMusicPlaying() const
+{
+	return music_enabled && IsMusicReady(music);
 }
