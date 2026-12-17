@@ -34,8 +34,8 @@ private:
 	const float INERTIA_DAMP = 0.01f;
 	const float DRAG_FORCE = 0.32; // how much wheels are slowed down by the floor
 	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
-	const float BRAKES_DAMP = 3.0f;
-	const float HANDBRAKE_DAMP = 1.0f;
+	const float BRAKES_DAMP = 4.0f;
+	const float HANDBRAKE_DAMP = 1.1f;
 
 public:
 	float boost = 1.0f;
