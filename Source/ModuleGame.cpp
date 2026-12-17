@@ -530,7 +530,7 @@ update_status ModuleGame::Update()
 	App->renderer->Draw(background, 0, 0);
 
 	// Run lap timer
-	if (startCountdown <= 0.0f) lapTime += dt;
+	if (startCountdown < 1.0f) lapTime += dt;
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -557,7 +557,7 @@ update_status ModuleGame::Update()
 	if (startCountdown > 0.0f)
 	{
 		startCountdown -= dt;
-		if (startCountdown > 1.0f) return UPDATE_CONTINUE;
+		if (startCountdown >= 1.0f) return UPDATE_CONTINUE;
 	}
 
 	// Car input
