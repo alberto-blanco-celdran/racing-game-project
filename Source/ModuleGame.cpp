@@ -117,7 +117,7 @@ public:
 	float maxForwardSpeed = 50.0f;
 	float maxBackwardSpeed = 8.0f;
 	float maxDriveForce = 16.0f;
-	float brakesForce = 8.0f;
+	float brakesForce = 7.0f;
 	float handbrakeForce = 3.0f;
 	float throttle = 0;
 	float brakes = 0;
@@ -207,6 +207,8 @@ public:
 
 	void Update() override
 	{
+		Timers(GetFrameTime());
+
 		// steering
 		float turnRate = STEERING_SPEED / 60.0f; // TODO: MAKE THIS FRAMERATE INDEPENDENT!!!
 		float angle = joints[0]->GetJointAngle();
@@ -325,7 +327,7 @@ public:
 	{
 	}
 
-	//Las paredes estan dibujadas en Map_race.png
+	// Las paredes estan dibujadas en Map_race.png
 	void Update() override {}
 };
 
@@ -376,7 +378,7 @@ static const int walls_ext[] = {
 };
 
 static const int wall_int[] = {
-	67, 67, //No le hagais caso, es para que no pete el programa
+	67, 67, // HACK: No le hagais caso, es para que no pete el programa
 };
 
 ModuleGame::ModuleGame(Application* app, bool start_enabled) 
@@ -411,16 +413,16 @@ bool ModuleGame::Start()
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
 
 	player = new Vehicle(this, App->physics, App->audio ,1800, 2800, p2, ap2);
-	//Carga de las colisiones del mapa
-	//entities.push_back(new collisions(App->physics, walls_ext));
-	//entities.push_back(new collisions(App->physics, wall_int));
-	
 	entities.push_back(player);
 	CamUpdate();
 
-	//Maldito seas, tienes algo en contra de mi mapa ;-;
+	//Carga de las colisiones del mapa
+	//entities.push_back(new collisions(App->physics, walls_ext));
+	//entities.push_back(new collisions(App->physics, wall_int));
+
 	background = LoadTexture("Assets/Map_race.png");
-	App->renderer->SetBackgroundColor({ 140, 150, 0, 255 });
+	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
+	App->renderer->zoom = 0.75f;
 
 	return true;
 }
@@ -447,19 +449,7 @@ bool ModuleGame::CleanUp()
 // Update.
 update_status ModuleGame::Update()
 {
-	player->Timers(GetFrameTime());
-	
-	Rectangle source = { 0.0f, 0.0f, 740.0f, 435.0f };
-	Rectangle dest = { 0.0f, 0.0f, source.width * 6.0f, source.height * 6.0f };
-	Vector2 origin = { 0.0f, 0.0f };
-
-	DrawTexturePro(background, source, dest, origin, 0, WHITE);
-
-	// Toggle debug
-	if (IsKeyPressed(KEY_F1)) debug = !debug;
-
-
-	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE)) player->Turbo();
+	App->renderer->Draw(background, 0, 0);
 
 	// Update & deletion
 	for (PhysicsEntity* entity : entities)
@@ -501,6 +491,7 @@ update_status ModuleGame::Update()
 	}
 
 	player->handbrake = IsKeyDown(KEY_LEFT_SHIFT);
+	if (IsKeyDown(KEY_UP) && IsKeyPressed(KEY_SPACE)) player->Turbo();
 
 	for (auto const& pair : audio) {
 		if (IsKeyPressed(pair.first)) {
@@ -519,31 +510,18 @@ update_status ModuleGame::Update()
 
 void ModuleGame::CamUpdate() {
 	auto& cam = App->renderer->camera;
-	
-	int windowW = App->window->GetWidth();
-	int windowH = App->window->GetHeight();
+	float zoom = App->renderer->zoom;
 
-	int width = background.height;
-	int height = background.width;
-
-	float camw = windowW;
-	float camh = windowH;
+	float camw = App->window->GetWidth() / zoom;
+	float camh = App->window->GetHeight() / zoom;
 
 	b2Vec2 p = player->body->body->GetPosition();
 
 	float px = METERS_TO_PIXELS(p.x);
 	float py = METERS_TO_PIXELS(p.y);
 
-	float xcam = (camw / 2.0f - px);
-	float ycam = (camh / 2.0f - py);
-
-	/*float minX = -(width - camw);
-	float minY = -(height - camh);
-
-	if (xcam < minX) xcam = minX;
-	if (xcam > 0.0f) xcam = 0.0f;
-	if (ycam < minY) ycam = minY;
-	if (ycam > 0.0f) ycam = 0.0f;*/
+	float xcam = (camw / 2.0f - px) * zoom;
+	float ycam = (camh / 2.0f - py) * zoom;
 
 	cam.x = xcam;
 	cam.y = ycam;

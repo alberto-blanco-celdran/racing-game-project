@@ -85,8 +85,6 @@ public:
 	void CamUpdate();
 	void DestroyEntity(PhysicsEntity* entity);
 	void DestroyAllEntities();
-
-
-	bool debug = false; // TODO: change to 'false' before Release
+	
 	std::vector<PhysicsEntity*> entities;
 };

@@ -33,6 +33,7 @@ public:
 	Vector2 GetMousePosition();
 
     Rectangle camera;
+	float zoom = 1.0f;
 	short scale;
 	Rectangle targetDest = Rectangle{ 0 };
 };

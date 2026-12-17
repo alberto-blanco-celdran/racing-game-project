@@ -40,7 +40,7 @@ update_status ModuleRender::PreUpdate()
 	cam2d.offset = { camera.x, camera.y };
 	cam2d.target = { 0.0f, 0.0f };
 	cam2d.rotation = 0.0f;
-	cam2d.zoom = 1.0f;
+	cam2d.zoom = zoom;
 
 	BeginMode2D(cam2d);
 
