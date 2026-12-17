@@ -88,13 +88,13 @@ update_status ModuleRender::PostUpdate()
 	DrawText(lastTime, 10, 55, font, smallFontSize, 2, RAYWHITE);
 
 	// Turbo HUD
-	std::string turbobar = "NOS: ";
+	std::string turbobar = "NITRO: ";
 	for (int i = 9; i >= turbo * 10.0f; i--)
 	{
 		turbobar += "#";
 	}
-	DrawText("NOS: ##########", 11, 480 - 29, font, fontSize, 4, BLACK);
-	DrawText("##########", 74, 480 - 30, font, fontSize, 4, DARKGRAY); // 108
+	DrawText("NITRO: ##########", 11, 480 - 29, font, fontSize, 4, BLACK);
+	DrawText("##########", 102, 480 - 30, font, fontSize, 4, DARKGRAY);
 	DrawText(turbobar.c_str(), 10, 480 - 30, font, fontSize, 4, RED);
 
 	// game has rendered -- end texture mode
