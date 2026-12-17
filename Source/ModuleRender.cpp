@@ -37,9 +37,8 @@ update_status ModuleRender::PreUpdate()
 	ClearBackground(background);
 
 	Camera2D cam2d = {};
-	
-	cam2d.offset = { camera.x, camera.y };
-	cam2d.target = { 0.0f, 0.0f };
+	cam2d.offset = { App->window->GetWidth() / 2.0f, App->window->GetHeight() / 2.0f };
+	cam2d.target = { camera.x, camera.y };
 	cam2d.rotation = 0.0f;
 	cam2d.zoom = zoom;
 
@@ -139,8 +138,8 @@ bool ModuleRender::Draw(Texture2D texture, int x, int y, const Rectangle* sectio
 
     if (section != NULL) rect = *section;
 
-    position.x = (float)(x-pivot_x) * scale + camera.x;
-    position.y = (float)(y-pivot_y) * scale + camera.y;
+    position.x = (float)(x-pivot_x) * scale;
+    position.y = (float)(y-pivot_y) * scale;
 
 	rect.width *= scale;
 	rect.height *= scale;

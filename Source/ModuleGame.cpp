@@ -34,7 +34,7 @@ private:
 	const float INERTIA_DAMP = 0.01f;
 	const float DRAG_FORCE = 0.32; // how much wheels are slowed down by the floor
 	const float MAX_LATERAL_IMPULSE = 0.42f; // used to calculate the wheel's grip
-	const float BRAKES_DAMP = 6.0f;
+	const float BRAKES_DAMP = 3.0f;
 	const float HANDBRAKE_DAMP = 1.0f;
 
 public:
@@ -114,10 +114,10 @@ public:
 		UpdateDrive();
 	}
 
-	float maxForwardSpeed = 48.0f;
-	float maxBackwardSpeed = 8.0f;
-	float maxDriveForce = 16.0f;
-	float brakesForce = 6.0f;
+	float maxForwardSpeed = 64.0f;
+	float maxBackwardSpeed = 12.0f;
+	float maxDriveForce = 24.0f;
+	float brakesForce = 4.0f;
 	float handbrakeForce = 2.0f;
 	float throttle = 0;
 	float brakes = 0;
@@ -430,10 +430,8 @@ bool ModuleGame::Start()
 	ap7 = App->audio->LoadFx("Assets/Audios/holly.wav");
 	ap8 = App->audio->LoadFx("Assets/Audios/gay.wav");
 	ap9 = App->audio->LoadFx("Assets/Audios/lesbian.wav");
-
-	// BUG: I don't know why. I don't want to know why. I shouldn't have to wonder why. But for some reason the fucking starting position
-	// of the player changes depending on the camera zoom.
-	player = new Vehicle(this, App->physics, App->audio, 2224, 488, -90 * DEGTORAD, p2, ap2);
+	
+	player = new Vehicle(this, App->physics, App->audio, 3392, 577, -90 * DEGTORAD, p2, ap2);
 	entities.push_back(player);
 
 	CamUpdate();
@@ -447,7 +445,7 @@ bool ModuleGame::Start()
 	App->renderer->SetBackgroundColor({ 39, 174, 96, 255 });
 
 	// lap sensor
-	LapSensor* lapSensor = new LapSensor(App->physics, this, 2120, 480, 20, 260);
+	LapSensor* lapSensor = new LapSensor(App->physics, this, 3265, 640, 26, 256);
 	entities.push_back(lapSensor);
 
 	return true;
@@ -543,23 +541,12 @@ update_status ModuleGame::Update()
 	return UPDATE_CONTINUE;
 }
 
-void ModuleGame::CamUpdate() {
+void ModuleGame::CamUpdate()
+{
 	auto& cam = App->renderer->camera;
-	float zoom = App->renderer->zoom;
-
-	float camw = App->window->GetWidth() / zoom;
-	float camh = App->window->GetHeight() / zoom;
-
 	b2Vec2 p = player->body->body->GetPosition();
-
-	float px = METERS_TO_PIXELS(p.x);
-	float py = METERS_TO_PIXELS(p.y);
-
-	float xcam = (camw / 2.0f - px) * zoom;
-	float ycam = (camh / 2.0f - py) * zoom;
-
-	cam.x = xcam;
-	cam.y = ycam;
+	cam.x = METERS_TO_PIXELS(p.x);
+	cam.y = METERS_TO_PIXELS(p.y);
 }
 
 void ModuleGame::DestroyEntity(PhysicsEntity* entity)
